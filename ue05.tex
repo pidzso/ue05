@@ -1,0 +1,950 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newtheorem{observation}[theorem]{Observation}
+
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\TT}{\mathsf{T}}
+\newcommand{\KK}{\mathsf{K}}
+\newcommand{\UU}{\mathsf{U}}
+\newcommand{\HH}{\mathsf{H}}
+\newcommand{\pf}[1]{\succ_{#1}}
+
+\title{Neighbourhood stable seating on a path:\\ at most 22 agents, or sufficiently many}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agents with non-negative scores for each other are seated on the vertices of a path. A seating is neighbourhood stable if no two agents on adjacent vertices both strictly gain by exchanging seats. Aziz, Lisowski, Suzuki and Vollen asked whether a neighbourhood stable seating always exists. We give a partial answer. It exists for every number of agents $n\le22$ and for every $n\ge N_0$, where $N_0$ is a constant from Ramsey's theorem that we do not compute; the range between is open. For large $n$ a stable seating also exists on the cycle, and on the path for arbitrary real scores. On the path the first agent can be prescribed for large $n$ and for $n\le19$. The results for small $n$ are computer-assisted. A positive answer for all $n$ would follow from a finite statement about profiles on $15$ agents, which we do not decide. Every graph without isolated vertices has a stable seating for all non-negative scores once its edges are replaced by sufficiently long paths. On the cycle, instances without a stable seating exist for $n=4,\dots,9$, and only for finitely many $n$. We also describe two limits of our inductive methods.
+\end{abstract}
+
+\noindent\textbf{Keywords:} seat arrangement, neighbourhood stability, swap stability, additive preferences, Ramsey's theorem, satisfiability solver.
+
+\noindent\textbf{MSC 2020:} 91B68 (primary); 05C65, 05D10, 91A43 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+A row of $n$ seats is to be filled with $n$ guests. Every guest gives a score to every other guest, and is as happy as the sum of the scores of the one or two people sitting next to them. Two neighbours exchange seats if both become strictly happier. The question is whether there is always a seating in which no two neighbours want to do this.
+
+The setting is that of \emph{seat arrangements}, a kind of game in which agents with preferences over each other are placed on the vertices of a graph \cite{BHJ25}. The graph is called the \emph{seat graph}; here it is a path. The usual notion of stability allows any two agents to exchange seats. Aziz, Lisowski, Suzuki and Vollen \cite{ALSV} introduced \emph{neighbourhood stability}, in which only agents on adjacent vertices may do so. They proved that for binary scores a neighbourhood stable assignment always exists on paths and on cycles. For scores with more values their conclusion says: ``In the case of the cycle, an impossibility arises when extending to non-negative cardinal preferences, but this question remains open for the path seat graph'' \cite{ALSV}.
+
+We do not settle this question for every $n$. We settle it for $n\le22$ and for all sufficiently large $n$, and we show that a positive answer for all $n$ would follow from a finite statement.
+
+\paragraph{The question in terms of rankings.} When two neighbours $x$ and $y$ in the middle of a row exchange seats, they remain neighbours. If $w,x,y,z$ sit in this order, then $x$ trades the neighbour $w$ for $z$, and $y$ trades $z$ for $w$. So only the ranking of the other agents by each agent matters (Figure~\ref{fig:swap}). A \emph{profile} on a finite set of agents gives every agent $x$ a strict ranking of the other agents; we write $p\pf xq$ if $x$ prefers $p$ to $q$. Four consecutive agents $(w,x,y,z)$ of an order form a \emph{window}. The window is \emph{bad} if
+\begin{equation}\label{eq:bad}
+z\pf xw\quad\text{and}\quad w\pf yz ,
+\end{equation}
+and \emph{good} otherwise. An order of all agents is \emph{stable} if none of its $n-3$ windows is bad. A cyclic order of $n\ge4$ agents is stable if none of its $n$ cyclic windows is bad. We use the following statements.
+\begin{itemize}
+\item $\PP(n)$: every profile on $n$ agents has a stable order.
+\item $\TT(n)$: for every profile on $n$ agents and every agent $r$, some stable order starts with $r$.
+\end{itemize}
+Every path with $n$ vertices has a neighbourhood stable assignment for all non-negative scores if and only if $\PP(n)$ holds (Observation~\ref{obs:red}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \y/\la/\lb/\lc/\ld in {0/w/x/y/z,-1.1/w/y/x/z}{
+\draw (-1,\y)--(4.6,\y);
+\foreach \x/\l in {0/\la,1.2/\lb,2.4/\lc,3.6/\ld} \node[draw,circle,fill=white,inner sep=0pt,minimum size=15pt] at (\x,\y) {$\l$};}
+\draw[<->] (1.35,-0.33)--(2.25,-0.77);
+\draw[<->] (2.25,-0.33)--(1.35,-0.77);
+\node[anchor=west] at (5.2,0) {$x$ has neighbours $w,y$ and $y$ has neighbours $x,z$};
+\node[anchor=west] at (5.2,-1.1) {$x$ has neighbours $y,z$ and $y$ has neighbours $w,x$};
+\end{tikzpicture}
+\caption{An exchange of two adjacent agents $x$ and $y$ in the middle of a path. Both gain exactly if the window $(w,x,y,z)$ is bad.}\label{fig:swap}
+\end{figure}
+
+\paragraph{Results for many agents.}
+
+\begin{mainthm}\label{thm:A}
+There is a number $N_0$ such that the following hold for every $n\ge N_0$.
+\begin{enumerate}
+\item[\textup{(a)}] Every profile on $n$ agents has a stable cyclic order. Hence $\PP(n)$ holds, and the path with $n$ vertices has a neighbourhood stable assignment for all non-negative scores.
+\item[\textup{(b)}] The path with $n$ vertices has a neighbourhood stable assignment for arbitrary real scores, which may be negative.
+\item[\textup{(c)}] For every profile on $n$ agents, every agent $r$ and every set $S$ of five other agents, some stable order starts with $r$ and has its second and third agent in $S$. In particular, $\TT(n)$ holds.
+\end{enumerate}
+\end{mainthm}
+
+The proof gives $N_0$ only as a constant from Ramsey's theorem. To our knowledge, (a) is the first existence result on paths and cycles for all large $n$ with no restriction on the values or on classes of agents. It depends on the restriction to adjacent swaps. If any two agents may exchange seats, then there are unstable instances with three non-negative values for every $n\ge4$ on the cycle and for every $n\ge12$ on the path, by Theorems~8 and~9 of Berriaud, Constantinescu and Wattenhofer \cite{BCW}.
+
+The construction extends to all graphs with long subdivided edges. To \emph{subdivide} an edge is to replace it by a path.
+
+\begin{mainthm}\label{thm:B}
+For every finite multigraph $\Gamma$ without isolated vertices \textup{(}loops and parallel edges are allowed\textup{)} there is a number $L$ with the following property. Let $G$ be obtained from $\Gamma$ by replacing each edge by a path with at least $L$ inner vertices, where the lengths may differ. Then $G$ has a neighbourhood stable assignment for all non-negative scores.
+\end{mainthm}
+
+To our knowledge this is new. The general existence theorem of \cite{ALSV} (Theorem~4 there) concerns binary scores and needs a seat graph with more leaves than the size of a smallest directed feedback vertex set of the preference graph.
+
+\paragraph{Results for few agents.}
+
+\begin{mainthm}\label{thm:C}
+$\TT(n)$ holds for every $n\le19$, and $\PP(n)$ holds for every $n\le22$. So for $n\le22$ the path with $n$ vertices has a neighbourhood stable assignment for all non-negative scores.
+\end{mainthm}
+
+The proof is computer-assisted. To our knowledge the question was open for every $n\ge4$ with three or more score levels; Berriaud et al.\ checked only instances with two values: all of them for $n\le7$, and those with few classes of agents for some larger $n$ \cite{BCW}.
+
+\paragraph{The range between.} Let $\KK_5(N)$ be the statement of Theorem~\ref{thm:A}(c) for $n=N+1$: for every profile on a set $V$ of $N$ agents and one further agent $s$, and for every $S\subseteq V$ with $|S|=5$, some stable order of all $N+1$ agents starts with $s$ and has its second and third agent in $S$. We also need a statement $\HH(N)$, which says that some short initial segment of an order can be chosen well. A sequence $(s,p_1,\dots,p_\ell)$ of distinct agents, $\ell\ge2$, is a \emph{good prefix} if all its windows are good. If $w,x,y$ are its last three agents, its two \emph{continuation sets} are the following sets of unplaced agents, that is, agents that do not occur in it:
+\begin{equation}\label{eq:DE}
+D=\{d:\ (w,x,y,d)\text{ is good}\},\qquad E=\{e:\ x\pf ye\}.
+\end{equation}
+\begin{itemize}
+\item $\HH(N)$, for $N\ge5$: for every profile on $V\cup\{s\}$ with $|V|=N$ and every five-element set $S\subseteq V$ there is a good prefix $(s,p_1,\dots,p_\ell)$ with $p_1,p_2\in S$ and $2\le\ell\le4$ for which $D\cap E$ has at least five elements.
+\end{itemize}
+
+\begin{mainthm}\label{thm:D}
+\begin{enumerate}
+\item[\textup{(a)}] $\HH(N)$ holds for every $N\ge96$. If $\KK_5(N)$ holds for $5\le N\le95$, then $\KK_5(N)$ holds for every $N\ge5$, and $\TT(n)$ and $\PP(n)$ hold for every $n$.
+\item[\textup{(b)}] If $\HH(14)$ holds, then $\KK_5(N)$ holds for every $N\ge5$, and $\TT(n)$ and $\PP(n)$ hold for every $n$.
+\end{enumerate}
+\end{mainthm}
+
+By our computations $\KK_5(N)$ holds for $5\le N\le13$ (Theorem~\ref{thm:K5}). So a positive answer for all $n$ would follow from either of two finite statements: $\KK_5(N)$ for $14\le N\le95$, or $\HH(14)$ alone. Part (a) is proved by hand; to our knowledge it is new. Part (b) uses the computations up to $N=13$. We do not know whether $\HH(14)$ is true. The statement $\HH(12)$ is false (Proposition~\ref{prop:H12}). If $\HH(14)$ were false too, this would not give an instance without a stable order.
+
+\paragraph{Cycles and negative scores.}
+
+\begin{mainthm}\label{thm:E}
+\begin{enumerate}
+\item[\textup{(a)}] For each $n=4,5,\dots,9$ there is a profile on $n$ agents without a stable cyclic order. Such profiles exist for only finitely many $n$.
+\item[\textup{(b)}] With real scores, instances on the path with $n$ vertices without a neighbourhood stable assignment exist for $n=3,4,5$, and none exists for $n=6,7,8,9$.
+\end{enumerate}
+\end{mainthm}
+
+The case $n=4$ of (a) and the case $n=3$ of (b) are in \cite{ALSV}, and we do not claim the case $n=5$ of (a) as new. The rest of (a) is, to our knowledge, new. The finiteness in (a) follows from Theorem~\ref{thm:A}(a), and by Theorem~\ref{thm:A}(b) the instances in (b) also exist for only finitely many $n$.
+
+Section~\ref{sec:small} contains further exact results for small cases: every tree on at most $8$ vertices has a neighbourhood stable assignment for all non-negative scores, and similar statements hold for swaps at distance at most two. Section~\ref{sec:limits} shows two limits of our inductive methods.
+
+\paragraph{Relation to earlier work.} For two non-negative values, existence on the path is known for every $n$, even if agents at distance at most two may exchange seats: this is Theorem~13 of \cite{BCW}, proved by a potential function. For binary scores \cite[Theorem~3]{ALSV} finds such an assignment in time $O(n^3)$. For three values on the cycle, \cite{ALSV} adapts an argument of \cite{BCW} to four agents.
+
+Wilczynski \cite{Wi23} studied seat arrangements in which every agent ranks the other agents and the ranking is extended to sets of neighbours by a fixed rule. On every graph the swap dynamics converge, for the extension rules treated there, if the rankings come from one common ranking of all pairs of agents \cite{Wi23}. The same paper states a question stronger than ours. Under the \emph{responsive set extension}, which is the comparison of sets that is compatible with every positive additive utility, it is left open there whether a path always has an arrangement that is stable under swaps of any two agents. For two adjacent agents in the middle of a path, this extension gives exactly condition \eqref{eq:bad}, and at an end the inner agent only loses a neighbour. So a positive answer to that question would imply $\PP(n)$ for every $n$, and a profile without a stable order would give a negative answer to it.
+
+In swap Schelling games, agents have types, and the utility of an agent is the fraction of neighbours of its own type. For the version in which only adjacent agents may swap, Bil\`o, Bil\`o, Lenzner and Molitor \cite{BBLM} proved that every tree has an equilibrium.
+
+A stable order is also a spanning tight path in a directed hypergraph. Devine and Milans \cite{DM} study \emph{$(r,k)$-tournaments}: fully directed $r$-uniform hypergraphs, whose edges are ordered $r$-tuples of distinct vertices, in which, for every $r$-set of vertices, exactly $k$ of its $r!$ orderings are edges. A \emph{tight path} is an order of vertices in which every $r$ consecutive vertices form an edge. If the good windows are the edges, then stable orders are spanning tight paths with $r=4$. Their Theorem~21 gives a spanning tight path if $k>22$. It does not apply here: the reverse of a bad window is bad, so four agents that form a bad window have at most $22$ good orderings.
+
+\paragraph{The idea of the proofs.} The basic fact is that the window $(w,x,y,z)$ is good whenever $x$ and $y$ agree on the pair $\{w,z\}$. By Ramsey's theorem, every large set of agents contains a large \emph{homogeneous} subset, whose members judge each other by position alone. If the members of such a set are laid in increasing order, then the outer agents of a window are never between the inner ones, so the inner ones agree, and all windows are good. For Theorem~\ref{thm:A}(a) we cut the set of agents into such sections, leaving out boundedly many agents. We show that one can always pass from one section to the next through a few chosen agents, that the last section can be joined to the first, and that a single agent can be inserted into any section. When there are more sections than agents left over, the cyclic order is complete. For Theorem~\ref{thm:B} we add a construction for vertices of degree three or more.
+
+Theorems~\ref{thm:A}(c), \ref{thm:C} and~\ref{thm:D} use induction. We fix a good prefix whose last agent is $y$, and apply the induction hypothesis to $y$ and the unplaced agents. The two parts fit if the next two agents lie in the continuation sets \eqref{eq:DE}. This is why the second and the third agent of the order are controlled in $\KK_5(N)$. Among five agents some three agree on any given pair, and this gives the step for $N\ge96$ by the pigeonhole principle.
+
+\paragraph{What is proved by hand and what is computed.} Theorems~\ref{thm:A} and~\ref{thm:B}, Theorem~\ref{thm:D}(a), and all lemmas that turn a finite search into a statement about stable orders are proved by hand. So are the statements of Section~\ref{sec:limits}, except where a computation is named there. The computations enter Theorem~\ref{thm:C} and, through $\KK_5(5),\dots,\KK_5(13)$, Theorem~\ref{thm:D}(b). They decide, for given small $N$, whether a profile with certain properties exists. Theorem~\ref{thm:E}, except for the finiteness in (a), and most of Section~\ref{sec:small} are computed as well. Section~\ref{sec:comp} describes the searches and why they are complete.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Let $G$ be a graph with $n$ vertices and let $A$ be a set of $n$ agents. An \emph{assignment} is a bijection from $A$ to the vertices of $G$. Agent $i$ has a real score $\sigma_i(j)$ for every other agent $j$, and its \emph{utility} is the sum of $\sigma_i(j)$ over the agents $j$ on the neighbours of the vertex of $i$. Two agents \emph{block} if both have strictly larger utility after they exchange vertices. The assignment is \emph{neighbourhood stable} if no two agents on adjacent vertices block. An assignment to a path is an order $a_1,\dots,a_n$ of the agents.
+
+\begin{observation}\label{obs:red}
+Let the scores be non-negative and let the seat graph be the path with $n\ge2$ vertices.
+\begin{enumerate}
+\item[\textup{(a)}] The swaps of $a_1,a_2$ and of $a_{n-1},a_n$ never block. For $2\le k\le n-2$ the swap of $a_k$ and $a_{k+1}$ blocks if and only if $\sigma_{a_k}(a_{k+2})>\sigma_{a_k}(a_{k-1})$ and $\sigma_{a_{k+1}}(a_{k-1})>\sigma_{a_{k+1}}(a_{k+2})$.
+\item[\textup{(b)}] Replace the scores of each agent by a strict ranking that refines them. Then every order that is stable for the profile is neighbourhood stable for the scores.
+\item[\textup{(c)}] Every instance with non-negative scores on this path has a neighbourhood stable assignment if and only if $\PP(n)$ holds.
+\end{enumerate}
+\end{observation}
+
+\begin{proof}
+(a) After the swap of $a_1$ and $a_2$, the only neighbour of $a_2$ is $a_1$, which was its neighbour before. Its utility does not increase. The other end is the same. For $2\le k\le n-2$ the agents $a_k$ and $a_{k+1}$ remain neighbours, $a_k$ trades $a_{k-1}$ for $a_{k+2}$, and $a_{k+1}$ trades $a_{k+2}$ for $a_{k-1}$. (b) If the swap blocks for the scores, then the window $(a_{k-1},a_k,a_{k+1},a_{k+2})$ is bad in the refined profile, by (a). (c) If $\PP(n)$ holds, use (b). Conversely, a strict ranking of $n-1$ agents is given by the scores $n-1,\dots,1$, and for these scores ``neighbourhood stable'' and ``stable'' are the same by (a).
+\end{proof}
+
+For the swaps in the middle of the path, parts (a) and (b) use only that both agents have two neighbours; the signs of the scores do not matter. The same computation applies to every edge of a cycle with $n\ge4$ vertices. So on such a cycle a stable cyclic order of a refining profile is neighbourhood stable, for arbitrary real scores.
+
+We say that $x$ and $y$ \emph{agree} on $\{w,z\}$ if both prefer $w$ to $z$ or both prefer $z$ to $w$. By \eqref{eq:bad} the window $(w,x,y,z)$ is good if and only if $w\pf xz$ or $z\pf yw$. We use the following consequences all the time.
+\begin{itemize}
+\item If $x$ and $y$ agree on $\{w,z\}$, then $(w,x,y,z)$ is good.
+\item The window $(w,x,y,z)$ is bad if and only if its reverse $(z,y,x,w)$ is bad. So the reverse of a stable order is stable.
+\item Goodness of a window depends only on the rankings of its two inner agents, restricted to its two outer agents.
+\end{itemize}
+The statements $\PP(n)$ and $\TT(n)$ are trivial for $n\le3$.
+
+For $m\ge2$ let $\KK_m(N)$, $N\ge m$, be the statement: for every set $V$ of $N$ agents, every further agent $s$, every profile on $V\cup\{s\}$ and every $S\subseteq V$ with $|S|=m$ there is a stable order $s,c,d,\dots$ of all $N+1$ agents with $c,d\in S$. Clearly $\KK_m(N)$ implies $\KK_{m'}(N)$ for $m\le m'\le N$, and $\KK_N(N)$ is $\TT(N+1)$. The ranking of $s$ is never used, because $s$ is never an inner agent of a window.
+
+\section{Homogeneous sets}\label{sec:hom}
+
+We use Ramsey's theorem \cite{Ra30} in this form: for all $k$, $c$ and $m$ there is a number $R$ such that, whenever the $k$-element subsets of an ordered set with at least $R$ elements are coloured with $c$ colours, some $m$-element subset has all its $k$-element subsets of one colour.
+
+\begin{definition}\label{def:hom}
+Let $M$ be a set of agents with a linear order, called its \emph{index order}. For $x\in M$ let $\mathcal L$ and $\mathcal H$ be the classes of members of $M$ that are lower, respectively higher, than $x$. The set $M$ is \emph{homogeneous} if there are $\lambda,\eta\in\{0,1\}$ such that for all $x\in M$
+\begin{itemize}
+\item of two members of $\mathcal L$, $x$ prefers the larger one if $\lambda=1$ and the smaller one if $\lambda=0$;
+\item of two members of $\mathcal H$, $x$ prefers the larger one if $\eta=1$ and the smaller one if $\eta=0$;
+\end{itemize}
+and either all $x\in M$ prefer all of $\mathcal L$ to all of $\mathcal H$ (we write $\mathcal L\succ\mathcal H$), or all $x\in M$ prefer all of $\mathcal H$ to all of $\mathcal L$ ($\mathcal H\succ\mathcal L$). The \emph{good direction} of $M$ is decreasing if $\mathcal L\succ\mathcal H$ and increasing if $\mathcal H\succ\mathcal L$.
+\end{definition}
+
+If the triples $i<j<k$ of a set of agents are coloured by the opinions of $i$ on $\{j,k\}$, of $j$ on $\{i,k\}$ and of $k$ on $\{i,j\}$, then a set all of whose triples have the same colour is homogeneous. So every sufficiently large set of agents contains a homogeneous set of any prescribed size. A subset of a homogeneous set is homogeneous with the same $\lambda$, $\eta$ and the same good direction. To \emph{flip} $M$ is to reverse its index order. The flipped set is homogeneous; the pair $(\lambda,\eta)$ becomes $(1-\eta,1-\lambda)$, and $\mathcal L$ and $\mathcal H$ are exchanged.
+
+A sequence of members of $M$ is \emph{monotone} if it is increasing or decreasing in the index order; members may be skipped.
+
+\begin{lemma}\label{lem:M}
+Let $w,x,y,z$ be distinct members of a homogeneous set $M$ such that neither $w$ nor $z$ lies strictly between $x$ and $y$ in the index order. Then $x$ and $y$ agree on $\{w,z\}$, and $(w,x,y,z)$ is good. In particular, every monotone sequence of members of $M$ has only good windows.
+\end{lemma}
+
+\begin{proof}
+The agent $w$ is on the same side of $x$ and of $y$, and so is $z$. If $w$ and $z$ are on the same side, the opinions of $x$ and $y$ are given by the same bit $\lambda$ or $\eta$; otherwise they are given by the order of $\mathcal L$ and $\mathcal H$.
+\end{proof}
+
+Two disjoint homogeneous sets $M_1,M_2$ are \emph{jointly homogeneous} if for each of them, say for $M_1$, there is a bit $\omega$ and an order of the three classes $\mathcal L$, $\mathcal H$ and $\mathcal O=M_2$ such that every $x\in M_1$ ranks the classes in this order, and of two members of $\mathcal O$ prefers the larger one if $\omega=1$ and the smaller one if $\omega=0$.
+
+\begin{lemma}\label{lem:joint}
+For every $m\ge3$ there is $q$ such that any two disjoint homogeneous sets with at least $q$ members contain jointly homogeneous subsets with $m$ members each, with the inherited index orders.
+\end{lemma}
+
+\begin{proof}
+Let $x_1<\dots<x_q$ and $y_1<\dots<y_q$ be members of the two sets. Colour a triple $i<j<k$ by the opinions of the six agents $x_i,x_j,x_k,y_i,y_j,y_k$ on each other. For large $q$ there is a set $T$ of $2m$ indices all of whose triples have the same colour. Let $T'$ be the $m$ smallest and $T''$ the $m$ largest elements of $T$, and take $M_1=\{x_i:i\in T'\}$, $M_2=\{y_i:i\in T''\}$. Any three agents of $M_1\cup M_2$ have three different indices, and every index of $M_1$ is smaller than every index of $M_2$. So the opinion of a member of $M_1$ on two members of $M_2$ depends only on their order, its opinion on a member of $\mathcal L$ against a member of $\mathcal O$ is always the same, and so is its opinion on a member of $\mathcal H$ against a member of $\mathcal O$. The members of $M_1$ also agree on $\mathcal L$ against $\mathcal H$. Since $m\ge3$, some member of $M_1$ sees all three classes, so these opinions define an order of the classes. The same holds for $M_2$.
+\end{proof}
+
+\begin{lemma}[Transition]\label{lem:T}
+Let $M_1$ and $M_2$ be jointly homogeneous with $12$ members each, let a direction be given for $M_1$, and let $M_2$ be given its good direction. Then there is a sequence with only good windows that consists of members of $M_1$, monotone in the given direction, followed by at most two further agents, one of $M_2$ and one of $M_1$, followed by three members $b_1,b_2,b_3$ of $M_2$ in the good direction of $M_2$. It starts with at least three members of $M_1$.
+\end{lemma}
+
+\begin{proof}
+Flipping $M_1$ if necessary, we may assume that $M_1$ is laid increasing. Let $v<w<x$ be members of $M_1$ such that some member lies between $v$ and $w$ and some member is larger than $x$. Let $b_1,b_2,b_3$ be the fifth, sixth and seventh member of $M_2$ in its good direction. By the choice of this direction, $b_2$ lies in the class of $b_1$ that $b_1$ prefers among $\mathcal L$ and $\mathcal H$.
+
+\emph{Case 1: members of $M_1$ prefer $\mathcal L$ to $\mathcal O$, or $\mathcal O$ is not the top class for $M_2$.} Take $v,w,x,b_1,b_2,b_3$. The windows are good:
+\begin{itemize}
+\item $(v,w,x,b_1)$, since $w$ and $x$ agree on $\{v,b_1\}$: for both, $v\in\mathcal L$ and $b_1\in\mathcal O$;
+\item $(w,x,b_1,b_2)$, since $x$ prefers $w\in\mathcal L$ to $b_2\in\mathcal O$, or $b_2$ lies in the top class of $b_1$ and $b_1$ prefers it to $w\in\mathcal O$;
+\item $(x,b_1,b_2,b_3)$, since $x$ is in the class $\mathcal O$ of both $b_1$ and $b_2$, and $b_3$ is on the same side of both, so they agree.
+\end{itemize}
+
+\emph{Case 2: members of $M_1$ prefer $\mathcal O$ to $\mathcal L$, and $\mathcal O$ is the top class for $M_2$.} Choose $y\in M_1$ outside $\{v,w,x\}$ that members of $M_2$ prefer to $w$: larger than $x$ if members of $M_2$ prefer larger members of $M_1$, and between $v$ and $w$ otherwise. Choose $c\in M_2$ that members of $M_1$ prefer to $b_1$ and $b_2$: the largest or the smallest member of $M_2$. Take $v,w,x,c,y,b_1,b_2,b_3$. The windows are good:
+\begin{itemize}
+\item $(v,w,x,c)$, since $x$ prefers $c\in\mathcal O$ to $v\in\mathcal L$;
+\item $(w,x,c,y)$, since $c$ prefers $y$ to $w$;
+\item $(x,c,y,b_1)$, since $c$ prefers $x\in\mathcal O$ to $b_1$;
+\item $(c,y,b_1,b_2)$, since $y$ prefers $c$ to $b_2$;
+\item $(y,b_1,b_2,b_3)$, since $b_1$ prefers $y\in\mathcal O$ to $b_3$. \qedhere
+\end{itemize}
+\end{proof}
+
+In applications the sequence is extended at both ends by further members of larger homogeneous sets that contain $M_1$ and $M_2$, in the same directions. By Lemma~\ref{lem:M} all windows remain good. The agents $c$ and $y$, if they occur, are left out of these monotone runs.
+
+\begin{lemma}[Insertion]\label{lem:I}
+There is a number $q'$ such that the following holds. Let $M$ be a homogeneous set with at least $q'$ members, laid monotonically, and let $r$ be an agent outside $M$. Then $M\cup\{r\}$ has an order with only good windows in which the first three and the last three agents are the same, in the same order, as before.
+\end{lemma}
+
+\begin{proof}
+We may assume that $M$ is laid increasing. Leave out the three smallest and the three largest members of $M$, and colour the pairs $i<j$ of the others by the opinion of $r$ on $\{i,j\}$, of $i$ on $\{r,j\}$ and of $j$ on $\{r,i\}$. If $M$ is large, there is a set $U=\{e_1<\dots<e_{11}\}$ of members all of whose pairs have the same colour. Put $\rho=1$ if $r$ prefers the larger of two members of $U$, and $\rho=0$ otherwise. Every $x\in U$ has the same opinion on $r$ against each lower member of $U$, and the same opinion on $r$ against each higher member of $U$, and these two opinions do not depend on $x$.
+
+We use four orders. In each, the agent $r$ and $k\in\{4,7\}$ members of $U$, denoted $1<\dots<k$, form a block, and the other members of $M$ are laid increasing before and after the block. In the \emph{high} orders the members of the block are $e_5,\dots,e_{4+k}$, and the block stands immediately after $e_1$; so all members of $M$ outside the block that are near it are lower than its members. In the \emph{low} orders the members of the block are $e_1,\dots,e_k$, and the block stands immediately before $e_{11}$; so the members of $M$ near it are higher. Let $f''<f'<f$ be the last three agents before the block and $g<g'<g''$ the first three after it. The orders are (Figure~\ref{fig:ins})
+\begin{align*}
+\text{H1:}&\quad f'',f',f,\;1,4,r,2,3,\;g,g',g''; &\text{H2:}&\quad f'',f',f,\;1,4,r,3,6,2,7,5,\;g,g',g'';\\
+\text{L1:}&\quad f'',f',f,\;3,1,r,2,4,\;g,g',g''; &\text{L2:}&\quad f'',f',f,\;3,1,6,2,5,r,4,7,\;g,g',g''.
+\end{align*}
+In H1 and H2 we have $f=e_1$ and $g\le e_2$, $g'\le e_3$, $g''\le e_4$. In L1 and L2 we have $g=e_{11}$ and $f\ge e_{10}$, $f'\ge e_9$, $f''\ge e_8$. So the first three and the last three agents of $M$ keep their places.
+
+In each block $r$ has at least two members of $U$ on each side. So if $r$ is an inner agent of a window, the outer agents of the window belong to $U$. If $r$ is an outer agent of a window, then the inner agents belong to $U$, and the other outer agent belongs to the block or is $f$ or $g$. In the high orders $f$ and $g$ lie between $e_1$ and $e_2$, inclusive. The members of the block rank the members of $\mathcal L$ monotonically, and they rank $e_1$ and $e_2$ on the same side of $r$. So they rank $f$ and $g$ on that side of $r$ too. The low orders are the same with $e_{10}$ and $e_{11}$. Hence two members of $U$ that have $f$ on the same side agree on $\{f,r\}$, and the same holds for $g$.
+
+We use H1 if $\lambda=\eta=0$, or if $\lambda=1$ and $\rho=1$. We use L1 if $\lambda=1$ and $\rho=0$. If $\lambda=0$ and $\eta=1$, we use H2 if $\mathcal H\succ\mathcal L$, and L2 if $\mathcal L\succ\mathcal H$. This covers all cases. Table~\ref{tab:ins} gives a reason for each window. In the table, ``agree'' means that the outer agents are not strictly between the inner ones, so that the inner agents agree, by Lemma~\ref{lem:M} or by the preceding paragraph. Windows that are not listed are increasing.
+\end{proof}
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}l@{\ \ }l@{}}
+\hline
+H1&$(f'',f',f,1)$, $(f',f,1,4)$, $(f,1,4,r)$, $(r,2,3,g)$, $(3,g,g',g'')$: agree.\\
+&$(1,4,r,2)$: $1\pf42$ if $\lambda=0$, and $2\pf r1$ if $\rho=1$. \quad $(4,r,2,3)$: $3\pf24$ if $\eta=0$, and $4\pf r3$ if $\rho=1$.\\
+&$(2,3,g,g')$: $2\pf3g'$ if $\lambda=1$, and $g'\pf g2$ if $\eta=0$.\\
+\hline
+L1&$(f'',f',f,3)$, $(f,3,1,r)$, $(r,2,4,g)$, $(4,g,g',g'')$: agree. \quad $(f',f,3,1)$: $f'\pf f1$ since $\lambda=1$.\\
+&$(3,1,r,2)$: $2\pf r3$ since $\rho=0$. \quad $(1,r,2,4)$: $1\pf r4$ since $\rho=0$.\\
+&$(2,4,g,g')$: $2\pf4g'$ if $\mathcal L\succ\mathcal H$, and $g'\pf g2$ if $\mathcal H\succ\mathcal L$.\\
+\hline
+H2&$(f'',f',f,1)$, $(f',f,1,4)$, $(f,1,4,r)$, $(r,3,6,2)$, $(2,7,5,g)$, $(5,g,g',g'')$: agree.\\
+&$(1,4,r,3)$: $1\pf43$. \quad $(4,r,3,6)$: $6\pf34$. \quad $(3,6,2,7)$: $7\pf23$. \quad $(6,2,7,5)$: $6\pf25$. \quad $(7,5,g,g')$: $7\pf5g'$.\\
+\hline
+L2&$(f'',f',f,3)$, $(f,3,1,6)$, $(6,2,5,r)$, $(r,4,7,g)$, $(7,g,g',g'')$: agree.\\
+&$(f',f,3,1)$: $1\pf3f'$. \quad $(3,1,6,2)$: $3\pf12$. \quad $(1,6,2,5)$: $1\pf65$. \quad $(2,5,r,4)$: $2\pf54$.\\
+&$(5,r,4,7)$: $7\pf45$. \quad $(4,7,g,g')$: $4\pf7g'$.\\
+\hline
+\end{tabular}
+\caption{The windows of the four orders in Lemma~\ref{lem:I}. In H2 and L2, $\lambda=0$ and $\eta=1$.}\label{tab:ins}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.3cm,y=0.2cm]
+\foreach \nm/\dx/\dy/\pts/\rx/\len in {
+H1/0/0/{1/1,2/2,3/3,4/7,5/10,7/8,8/9,9/4,10/5,11/6}/6/11,
+H2/25/0/{1/1,2/2,3/3,4/7,5/10,7/9,8/12,9/8,10/13,11/11,12/4,13/5,14/6}/6/14,
+L1/0/-18/{1/5,2/6,3/7,4/3,5/1,7/2,8/4,9/8,10/9,11/10}/6/11,
+L2/25/-18/{1/8,2/9,3/10,4/3,5/1,6/6,7/2,8/5,10/4,11/7,12/11,13/12,14/13}/9/14}{
+\begin{scope}[shift={(\dx,\dy)}]
+\draw[gray!60] (0.3,-0.2) rectangle (\len+0.7,13.8);
+\draw[gray,dashed] (3.5,-0.2)--(3.5,13.8) (\len-2.5,-0.2)--(\len-2.5,13.8);
+\foreach \x/\y in \pts \fill (\x,\y) circle[radius=2pt];
+\node[draw,rectangle,inner sep=1.6pt,fill=white] at (\rx,-1.5) {\scriptsize$r$};
+\node[anchor=east] at (0,7) {\nm};
+\end{scope}}
+\end{tikzpicture}
+\caption{The four orders of Lemma~\ref{lem:I}. The horizontal coordinate is the place in the order, the vertical coordinate is the rank in the index order among the agents shown. The block lies between the dashed lines; the place of $r$ is marked below.}\label{fig:ins}
+\end{figure}
+
+\section{Many agents}\label{sec:large}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}\textup{(a)} and \textup{(b)}]
+Let $h\ge24$ be at least the number $q$ of Lemma~\ref{lem:joint} for $m=12$ and at least the number $q'$ of Lemma~\ref{lem:I}. Let $\nu\ge3h$ be such that every set of at least $\nu$ agents contains a homogeneous set $M$ with $3h$ members in which, moreover, for $i<j$ the sign of $\sigma_i(j)$ (non-negative or negative) is always the same, and so is the sign of $\sigma_j(i)$. The signs are needed only for (b).
+
+A \emph{section} is such a homogeneous set $M$ with $3h$ members, split along its good direction into its first, middle and last third.
+
+\emph{Construction.} Choose a section $M_1$. Reserve its first third, and lay its middle third in the good direction. In general, let $M_i$ be the current section, with its middle third laid at the end of the sequence and its last third free. Let $R$ be the set of agents that are not laid, not reserved, and not in the last third of $M_i$. While $|R|\ge\nu$, choose a section $M_{i+1}\subseteq R$. By Lemma~\ref{lem:joint} there are jointly homogeneous sets with $12$ members each in the last third of $M_i$ and in the first third of $M_{i+1}$. Apply Lemma~\ref{lem:T} to them, with the good direction for both, and continue the sequence by the agents it gives. Then lay the whole middle third of $M_{i+1}$ in the good direction. The run in $M_i$ and the run in $M_{i+1}$ are monotone, so all windows are good. The unused agents of the last third of $M_i$ and of the first third of $M_{i+1}$ are free again and return to $R$. Each step lays at least $h$ and at most $h+24$ agents.
+
+When $|R|<\nu$, let $M_t$ be the current section. Apply Lemma~\ref{lem:T} once more, from the last third of $M_t$ to the reserved first third of $M_1$. The good direction of $M_1$ leads into its middle third, which is laid already. This closes the sequence to a cyclic order with only good windows. It contains all but at most $\nu+2h$ agents. Since every section accounts for at most $h+24$ laid agents, $t$ tends to infinity with $n$, and for large $n$ we have $t>\nu+2h$. Insert each remaining agent into the middle third of its own section by Lemma~\ref{lem:I}. The first three and the last three agents of each middle third stay in place, so no other window changes. This is a stable cyclic order of all $n$ agents. Cut anywhere, it gives a stable order, and (a) follows with Observation~\ref{obs:red}.
+
+(b) Choose rankings that refine the scores, and construct the cyclic order. At least one section received no additional agent. Cut the cyclic order inside the middle third of this section, with at least three of its members on each side of the cut. As in Observation~\ref{obs:red}, an adjacent swap that does not involve an end of the path can block only if its window is bad. Let $a_1,a_2,a_3$ be the first three agents. After the swap of $a_1$ and $a_2$, agent $a_1$ gains the neighbour $a_3$ and $a_2$ loses it. So the swap blocks if and only if $\sigma_{a_1}(a_3)>0$ and $\sigma_{a_2}(a_3)<0$. But $a_1,a_2,a_3$ is monotone in a homogeneous set with constant signs, and $a_3$ is on the same side of $a_1$ and $a_2$, so the two scores are both non-negative or both negative. The other end is the same.
+\end{proof}
+
+The number $N_0$ of this proof is a Ramsey number for triples with many colours, and we made no attempt to reduce it. Part (c) is proved in Section~\ref{sec:start}.
+
+\section{Subdivided graphs}\label{sec:subdiv}
+
+In this section all scores are non-negative, and rankings that refine them are fixed. Let $G$ be a graph as in Theorem~\ref{thm:B}, with $L\ge3$. Call a vertex of degree at least three a \emph{branch vertex}. A \emph{leaf} is a vertex of degree one. The graph $G$ consists of components that are cycles or paths, and of components with branch vertices. The latter are composed of the branch vertices, the leaves, and \emph{segments}: maximal paths whose inner vertices have degree two and which join two branch vertices (possibly the same) or a branch vertex and a leaf. Every segment has at least $L$ inner vertices.
+
+An edge at a leaf never blocks, because the agent next to the leaf would only lose neighbours. An edge both of whose ends have degree two can block only if its window is bad. Consider an edge between a branch vertex with agent $p$ and one of its neighbours. Let $u_1,\dots,u_d$ be the agents next to $p$, and let $a_i\ne p$ be the other neighbour of $u_i$. If $p$ and $u_i$ exchange vertices, then $p$ keeps the neighbour $u_i$ and trades all $u_j$, $j\ne i$, for $a_i$. It gains only if $\sigma_p(a_i)>\sum_{j\ne i}\sigma_p(u_j)$. As the scores are non-negative, the edge does not block if
+\begin{equation}\label{eq:star}
+u_j\pf pa_i\quad\text{for some }j\ne i .
+\end{equation}
+
+\begin{lemma}[Branch gadget]\label{lem:B}
+Let $d\ge3$ and let $M$ be a homogeneous set with $\mathcal L\succ\mathcal H$. If $M$ is large enough, it contains an agent $p$ and pairwise disjoint sequences, the \emph{legs}, $u_i,a_i,b_i,\dots$, $1\le i\le d$, of any prescribed length, such that \eqref{eq:star} holds for every $i$, all windows of the sequences $p,u_i,a_i,b_i,\dots$ are good, and each leg is increasing from $a_i$ on. There is one exception: if $\lambda=\eta=1$, then one leg, which can be prescribed, is decreasing. If $\mathcal H\succ\mathcal L$, the same holds with ``increasing'' and ``decreasing'' exchanged, and with the exception for $\lambda=\eta=0$.
+\end{lemma}
+
+\begin{proof}
+The second statement follows from the first by flipping $M$. Let $\mathcal L\succ\mathcal H$ (Figure~\ref{fig:gadget}).
+
+\emph{Case $\eta=0$.} Let $p$ be the lowest member used, let $u_1<\dots<u_d$ be lower than all other members of the legs, and let all legs be increasing. Then $p$ sees only its class $\mathcal H$ and prefers smaller members, so it prefers every $u_j$ to every $a_i$. The sequences $p,u_i,a_i,\dots$ are increasing.
+
+\emph{Case $\lambda=0$, $\eta=1$.} Let $u_1<\dots<u_d<a_1<\dots<a_d<p$, let $p$ be lower than all other members used, and let the legs be increasing. Then $p$ prefers $\mathcal L$ to $\mathcal H$, and smaller members to larger ones in $\mathcal L$. So it prefers every $u_j$ to every $a_i$. In the window $(p,u_i,a_i,b_i)$ both outer agents are higher than both inner ones, so it is good by Lemma~\ref{lem:M}. The other windows are increasing.
+
+\emph{Case $\lambda=\eta=1$.} Let the first leg be the prescribed one. Let $p$ be the lowest member used and $u_1$ the largest. Let the first leg be decreasing with $a_1<u_2$, and let the other legs be increasing, with all their members larger than $a_1$ and smaller than $u_1$. Then $p$ sees only $\mathcal H$ and prefers larger members. It prefers $u_1$ to every $a_i$ with $i\ge2$, and $u_2$ to $a_1$. In the window $(p,u_1,a_1,b_1)$ both outer agents are lower than both inner ones. The other windows are monotone.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.26cm]
+\foreach \dx/\cap/\py/\la/\lb/\lc in {
+0/{$\eta=0$}/0/{1/1,2/4,3/7,4/10}/{1/2,2/5,3/8,4/11}/{1/3,2/6,3/9,4/12},
+7/{$\lambda=0,\ \eta=1$}/7/{1/1,2/4,3/8,4/11}/{1/2,2/5,3/9,4/12}/{1/3,2/6,3/10,4/13},
+14/{$\lambda=\eta=1$}/0/{1/12,2/3,3/2,4/1}/{1/4,2/6,3/8,4/10}/{1/5,2/7,3/9,4/11}}{
+\begin{scope}[shift={(\dx,0)}]
+\draw[gray!60] (-0.6,-1) rectangle (4.6,14);
+\foreach \leg in {\la,\lb,\lc}{
+ \edef\pts{\leg}
+ \draw (0,\py) \foreach \x/\y in \pts {--(\x,\y)};
+ \foreach \x/\y in \pts \fill (\x,\y) circle[radius=1.8pt];}
+\node[draw,circle,fill=white,inner sep=1.3pt] at (0,\py) {\scriptsize$p$};
+\foreach \x/\l in {1/u,2/a,3/b} \node at (\x,-1.9) {\scriptsize$\l_i$};
+\node at (2,-3.8) {\small\cap};
+\end{scope}}
+\end{tikzpicture}
+\caption{The gadgets of Lemma~\ref{lem:B} for $\mathcal L\succ\mathcal H$ and $d=3$. The horizontal coordinate is the distance from the branch vertex, the vertical coordinate is the rank in the index order among the agents shown.}\label{fig:gadget}
+\end{figure}
+
+A segment that ends at the branch vertex runs along the leg towards $p$. The good direction of a set with $\mathcal L\succ\mathcal H$ is decreasing. So every leg that is not exceptional can be entered from outside in the good direction, as Lemma~\ref{lem:T} requires. For leaving a leg there is no condition, because Lemma~\ref{lem:T} allows both directions for $M_1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+\emph{Orientation.} We orient every segment so that every branch vertex has at least one outgoing segment and no segment starts at a leaf. In a component with branch vertices choose a leaf or, if there is none, a cycle of segments, possibly a loop; it exists because then all these vertices have degree at least three. Orient the cycle cyclically, and from every branch vertex that is not on it orient the first segment of a shortest path towards the chosen leaf or cycle. Orient the remaining segments arbitrarily, but those with a leaf towards the leaf. At each branch vertex let the exceptional leg of Lemma~\ref{lem:B}, if there is one, belong to an outgoing segment.
+
+\emph{Gadgets.} Let $h$ and $\nu$ be as in the proof of Theorem~\ref{thm:A} (the signs of the scores are not needed). For the branch vertices choose disjoint homogeneous sets, and in them gadgets as in Lemma~\ref{lem:B} with one leg for each end of a segment at that vertex. Each leg consists of $u_i$, $a_i$ and a monotone \emph{run} of $h$ members. Seat the agents $p$, $u_i$ and $a_i$. The runs are \emph{reserved} for their segments. For large $L$ there are enough agents for this.
+
+\emph{Filling.} We fill the segments and the path and cycle components one after another. A segment includes its leaf, if it has one. At every moment the number of vacant vertices equals the number of agents that have no seat. Every unfinished segment has at least as many vacant vertices as there are agents reserved for it, if $L$ is large. So the number of agents that have no seat and are not reserved for any segment is at least the number of vacant vertices of the current segment minus the number of agents reserved for it. Hence these agents suffice for the current segment, and the last segment or component uses up all agents. We call the agents that have no seat and are not reserved the \emph{pool}.
+
+Consider a segment from a branch vertex $v$ to a branch vertex $v'$. Lay the run of its leg at $v$ outwards, starting next to $a_i$, and treat this run as the ``last third'' of a section. Add sections as in the proof of Theorem~\ref{thm:A}, as long as the segment has at least $\nu+12h$ vacant vertices. At that time the pool of unreserved agents has at least $\nu+10h$ members, and at most $h$ of them belong to the last third of the current section, so a new section can be chosen among the others. After this, apply Lemma~\ref{lem:T} once more, from the last section into the run of the leg at $v'$. This run is entered in its good direction, since that leg is not exceptional. Continue inwards along the run to $a_{i'}$, $u_{i'}$ and the agent of $v'$. All windows are good by Lemmas~\ref{lem:M}, \ref{lem:T} and~\ref{lem:B}; the windows near a branch vertex are good whichever members of the run follow $a_i$. The laid pieces are placed so that together they form one contiguous sequence. Members of the two runs that are not used return to the pool. Then the segment lacks a number of agents between $0$ and $\nu+18h$. Choose that many agents from the pool, which again has enough members, and insert them by Lemma~\ref{lem:I} into the middle thirds of different sections of this segment. For large $L$ there are enough sections. If the segment ends at a leaf, do the same without the last transition. Cycle and path components are filled like a segment: sections are added while the component has at least $\nu+12h$ vacant vertices, a cycle is closed as in the proof of Theorem~\ref{thm:A}, and the missing agents are inserted by Lemma~\ref{lem:I}.
+
+In the end all agents are seated. All windows at edges with two ends of degree two are good, and \eqref{eq:star} holds at all branch vertices. So no edge blocks.
+\end{proof}
+
+\section{Prefixes}\label{sec:prefix}
+
+\subsection{The step lemma}
+
+The continuation sets $D$ and $E$ of a good prefix were defined in \eqref{eq:DE}. For a prefix $(s,p_1,\dots,p_\ell)$ in a profile on $V\cup\{s\}$ with $|V|=N$ there are $N-\ell$ unplaced agents.
+
+\begin{definition}
+A pair of sets $D',E'$ has \emph{shape} $(p,q,r)$ if $|D'\setminus E'|=p$, $|E'\setminus D'|=q$ and $|D'\cap E'|=r$. Let $\UU(p,q,r;N)$ be the statement: for every set $V$ of $N$ agents, every further agent $s$, every profile on $V\cup\{s\}$ and all $D',E'\subseteq V$ of shape $(p,q,r)$ there is a stable order $s,d,e,\dots$ of all $N+1$ agents with $d\in D'$ and $e\in E'$.
+\end{definition}
+
+So $\KK_m(N)$ is $\UU(0,0,m;N)$.
+
+\begin{lemma}[Step]\label{lem:step}
+Let $(s,p_1,\dots,p_\ell)$, $2\le\ell\le N-2$, be a good prefix with continuation sets $D,E$ in a profile on $V\cup\{s\}$, $|V|=N$. If there are $D'\subseteq D$ and $E'\subseteq E$ of shape $(p,q,r)$, and $\UU(p,q,r;N-\ell)$ holds, then some stable order of all agents starts with $s,p_1,\dots,p_\ell$. Such sets $D',E'$ exist if and only if
+\begin{equation}\label{eq:shape}
+|D\cap E|\ge r,\quad |D|\ge r+p,\quad |E|\ge r+q,\quad |D\cup E|\ge r+p+q .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $w,x,y$ be the last three agents of the prefix. By hypothesis the set of $y$ and the unplaced agents has a stable order $y,d,e,\dots$ with $d\in D'$, $e\in E'$. Put the prefix without $y$ in front of it. The windows inside the prefix are good. The window $(w,x,y,d)$ is good since $d\in D$. The window $(x,y,d,e)$ is good since $x\pf ye$. All later windows lie in the order $y,d,e,\dots$.
+
+The inequalities \eqref{eq:shape} are clearly necessary. Suppose that they hold, and put $r$ members of $D\cap E$ into both sets. What remains are $\alpha$ agents only in $D$, $\beta$ agents only in $E$ and $\gamma$ in both, with $\alpha+\gamma\ge p$, $\beta+\gamma\ge q$ and $\alpha+\beta+\gamma\ge p+q$. Take $\min(\alpha,p)$ of the first kind for $D'$ and $\min(\beta,q)$ of the second kind for $E'$. The rest, at most $\gamma$ agents in all, can be taken from the third kind.
+\end{proof}
+
+\begin{lemma}\label{lem:mono}
+If $\HH(N_1)$ holds, then $\HH(N)$ holds for every $N\ge N_1$. If moreover $\KK_5(N)$ holds for $N_1-4\le N\le N_1-1$, where $N_1\ge9$, then $\KK_5(N)$ holds for every $N\ge N_1-4$.
+\end{lemma}
+
+\begin{proof}
+Let $S\subseteq V$ with $|S|=5$ and $|V|=N\ge N_1$. Take $V'$ with $S\subseteq V'\subseteq V$ and $|V'|=N_1$, and restrict all rankings to $V'\cup\{s\}$. The prefix and the five agents that $\HH(N_1)$ gives there also serve in $V$, because whether a window is good, and whether $x\pf ye$, depends only on the agents named. The second statement follows by induction on $N$: for $N\ge N_1$ take the prefix given by $\HH(N)$, and apply Lemma~\ref{lem:step} with $\KK_5(N-\ell)$, $2\le\ell\le4$.
+\end{proof}
+
+\subsection{Two steps without computation}
+
+\begin{lemma}\label{lem:two}
+If $t\ge2$, $\KK_t(N-2)$ holds and $N\ge m\ge2t+2$, then $\KK_m(N)$ holds.
+\end{lemma}
+
+\begin{proof}
+Let $|S|=m$, and suppose that no stable order $s,c,d,\dots$ has $c,d\in S$. For $c\in S$ let $f(c)$ be the favourite of $c$ in $S\setminus\{c\}$, and let $b=f(c)$. Consider the prefix $(s,b,c)$. All agents of $S\setminus\{b,c\}$ belong to $E$. If at least $t$ of them belonged to $D$, then Lemma~\ref{lem:step} with $\KK_t(N-2)$ would give a stable order of the excluded kind. So for at least $(m-2)-(t-1)=m-1-t$ agents $z\in S\setminus\{b,c\}$ the window $(s,b,c,z)$ is bad, that is, $z\pf bs$ and $s\pf cz$. Thus for every $c\in S$, at least $m-1-t$ members of $S$ are below $s$ in the ranking of $c$, and at least $m-1-t$ members of $S$ are above $s$ in the ranking of $f(c)$. For the agent $b=f(c)$, which belongs to $S$ itself, both statements hold. Hence $2(m-1-t)\le m-1$, that is, $m\le2t+1$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:three}
+Let $t\ge2$ and suppose that $\KK_t(N-3)$ holds.
+\begin{enumerate}
+\item[\textup{(a)}] If $N\ge2t+4$, then $\TT(N+1)$ holds.
+\item[\textup{(b)}] If $m\ge2t+3$ and $N>m$, then $\KK_m(N)$ holds.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In (a) let $c$ be any agent other than $s$, let $S=V\setminus\{c\}$ and $m=N-1$. In (b) let $|S|=m$ and choose $c\in V\setminus S$. In both cases $m\ge2t+3$. Let $w_1,\dots,w_m$ be the members of $S$ in the order in which $c$ ranks them, best first, and let $j=t+2$. Consider the two sequences
+\[
+(s,w_m,w_j,c)\qquad\text{and}\qquad(s,w_j,w_1,c).
+\]
+Write either of them as $(s,x,y,c)$; then $y\pf cx$. If $d$ satisfies $y\pf cd\pf cx$, then $(x,y,c,d)$ is good since $d\pf cx$, and $y\pf cd$. So if $(s,x,y,c)$ is a good prefix, then $d\in D\cap E$. There are at least $m-j-1\ge t$ such agents $d$ for the first sequence and $j-2=t$ for the second. Hence, if one of the two windows is good, Lemma~\ref{lem:step} with $\KK_t(N-3)$ gives a stable order that starts with $s$ and has its second and third agent in $S$. If both windows are bad, then the first gives $s\pf{w_j}c$ and the second gives $c\pf{w_j}s$, a contradiction.
+\end{proof}
+
+\subsection{\texorpdfstring{The step for $\KK_5$}{The step for K5}}
+
+For Theorem~\ref{thm:A}(c) we need the step in a more general form. A \emph{state} is a pair $(\mathbf p,M)$, where $\mathbf p$ is a sequence of distinct agents that starts with $s$ and $M$ is a set of unplaced agents, such that for any two distinct $d,e\in M$ all windows of the sequence $\mathbf p,d,e$ are good. For $\mathbf p=(s)$ every set $M\subseteq V$ gives a state. If $\mathbf p$ is a good prefix and $M\subseteq D\cap E$, then $(\mathbf p,M)$ is a state.
+
+\begin{lemma}\label{lem:five}
+Let $(\mathbf p,M)$ be a state, let $S\subseteq M$ with $|S|=5$, let $q\ge2$, and let $Z$ be a set of at least $10(2q-1)+1$ unplaced agents disjoint from $S$. Then $\mathbf p$ can be prolonged by two or four agents, the first two from $S$, two or three of them from $S$ in all and the others from $Z$, to a state $(\mathbf p',M')$ with $M'\subseteq Z$ and $|M'|\ge q$. Moreover, $M'\subseteq D\cap E$ for the continuation sets $D,E$ of $\mathbf p'$.
+\end{lemma}
+
+\begin{proof}
+Let $u$ be the last agent of $\mathbf p$. For each $z\in Z$ some three of the five members of $S$ agree on $\{u,z\}$. There are ten triples in $S$, so by the pigeonhole principle one triple agrees on $\{u,z\}$ for all $z$ in a set $Z_1\subseteq Z$ with $|Z_1|\ge2q$. Let $b_2$ be a member of this triple and name the other two $b_1,b_3$ so that $b_1\pf{b_2}b_3$. Let $B=\{z\in Z_1:b_2\pf{b_3}z\}$ and $A=Z_1\setminus B$.
+
+If $|B|\ge q$, append $b_2,b_3$ and put $M'=B$. Let $d,e\in B$ be distinct. The windows in which no agent of $B$ occurs are good because $b_2,b_3\in M$. The window $(u,b_2,b_3,d)$ is good because $b_2,b_3$ agree on $\{u,d\}$. The window $(b_2,b_3,d,e)$ is good because $b_2\pf{b_3}e$.
+
+Otherwise $|A|\ge q+1$. Let $x$ be the favourite of $b_3$ in $A$. Append $b_1,b_2,x,b_3$ and put $M'=A\setminus\{x\}$. Let $d,e\in M'$ be distinct. The following windows are good, for the reason given:
+\begin{itemize}
+\item $(u,b_1,b_2,x)$: $b_1$ and $b_2$ agree on $\{u,x\}$;
+\item $(b_1,b_2,x,b_3)$: $b_1\pf{b_2}b_3$;
+\item $(b_2,x,b_3,d)$: $d\pf{b_3}b_2$, since $d\in A$;
+\item $(x,b_3,d,e)$: $x\pf{b_3}e$, by the choice of $x$.
+\end{itemize}
+The earlier windows are good because $b_1,b_2\in M$. In both cases the goodness of the window that ends with $d$ says that $M'\subseteq D$, and the reason given for the last window says that $M'\subseteq E$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\textup{(a)}]
+Let $N\ge96$ and $|S|=5$. Apply Lemma~\ref{lem:five} with $\mathbf p=(s)$, $M=V$, $q=5$ and $Z=V\setminus S$; here $|Z|=N-5\ge91=10\cdot9+1$. This gives a good prefix of length $\ell=2$ or $\ell=4$ with $p_1,p_2\in S$ and at least five agents in $D\cap E$. So $\HH(N)$ holds. By Lemma~\ref{lem:step}, $\KK_5(N-2)$ and $\KK_5(N-4)$ together imply $\KK_5(N)$. Hence, if $\KK_5(N)$ holds for $5\le N\le95$, it holds for every $N\ge5$ by induction. Then $\TT(n)$ holds for every $n\ge6$, since $\KK_5(n-1)$ implies $\KK_{n-1}(n-1)$. For $n\le3$ it is trivial, and for $n=4,5$ it is Lemma~\ref{lem:T45} below. Finally, $\TT(n)$ implies $\PP(n)$.
+\end{proof}
+
+\subsection{Closing prefixes}
+
+\begin{definition}\label{def:closing}
+In a profile on $n$ agents, a sequence $(a_1,\dots,a_m)$ of distinct agents, $2\le m\le n-1$, is a \emph{closing prefix} if all its windows are good, $a_{m-1}\pf{a_m}y$ for every agent $y$ outside it, and, if $m\ge3$, the window $(a_{m-2},a_{m-1},a_m,y)$ is good for every agent $y$ outside it.
+\end{definition}
+
+\begin{lemma}\label{lem:closing}
+If $(a_1,\dots,a_m)$ is a closing prefix in a profile on $n$ agents and $\TT(n-m+1)$ holds, then some stable order of all $n$ agents starts with $a_1,\dots,a_m$.
+\end{lemma}
+
+\begin{proof}
+By $\TT(n-m+1)$ the set of $a_m$ and the agents outside the prefix has a stable order $a_m,y_1,y_2,\dots$. Put $a_1,\dots,a_{m-1}$ in front of it. The window $(a_{m-2},a_{m-1},a_m,y_1)$ is good by definition, and $(a_{m-1},a_m,y_1,y_2)$ is good since $a_{m-1}\pf{a_m}y_2$. The other windows lie in one of the two parts.
+\end{proof}
+
+\begin{lemma}\label{lem:T45}
+$\TT(4)$ and $\TT(5)$ hold.
+\end{lemma}
+
+\begin{proof}
+Let $r,x,y,z$ be four agents. If $r,x,y,z$ is not stable, then $z\pf xr$. If $r,y,x,z$ is not stable, then $r\pf xz$. So one of them is stable.
+
+Consider five agents, and suppose that no stable order starts with $r$. By Lemma~\ref{lem:closing} there is no closing prefix that starts with $r$. No agent $c$ ranks $r$ first, since otherwise $(r,c)$ is a closing prefix. For $c\ne r$ let $f(c)$ be the favourite of $c$, which is one of the other three agents apart from $r$. Let $b=f(c)$, let $a$ be the favourite of $b$ apart from $r$ and $c$, and let $y$ be the fifth agent. The window $(a,b,c,y)$ is good since $a\pf by$, and $b\pf cy$. As $(r,a,b,c)$ is not a closing prefix, its window is bad, that is,
+\begin{equation}\label{eq:front}
+c\pf ar\quad\text{and}\quad r\pf bc .
+\end{equation}
+So $f(b)\ne c$, and hence $f(b)=a$. Thus $f$ has a cycle of length four or three.
+
+If $b=f(c)$ and $x,y$ are the other two agents apart from $r$, and $b\pf xy$, then the order $r,b,x,c,y$ is stable: $(r,b,x,c)$ is good since $r\pf bc$ by \eqref{eq:front}, and $(b,x,c,y)$ is good since $b\pf xy$. If $f$ maps $1\mapsto2\mapsto3\mapsto4\mapsto1$, take $(c,b,x,y)=(4,1,3,2)$; here $1\pf3r\pf32$ by \eqref{eq:front} for $c=1$ and for $c=2$. If $f$ maps $1\mapsto2\mapsto3\mapsto1$, let $z$ be the fourth agent. We may assume $f(z)=1$, and take $(c,b,x,y)=(3,1,z,2)$. In both cases we have a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:PT}
+\begin{enumerate}
+\item[\textup{(a)}] If $n\ge4$ and $\TT(n-2)$ holds, then $\PP(n)$ holds.
+\item[\textup{(b)}] If $n\ge5$, $3$ does not divide $n$ and $\TT(n-3)$ holds, then $\PP(n)$ holds.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Let $c$ be any agent, $b$ its favourite, and $a$ the favourite of $b$ among the agents other than $c$. Then $(a,b,c)$ is a closing prefix, since $a\pf by$ and $b\pf cy$ for every other agent $y$. Apply Lemma~\ref{lem:closing}.
+
+(b) Let $d$ be any agent, $c$ its favourite, and $b$ the favourite of $c$ among the agents other than $d$. Let $a$ be any agent outside $\{b,c,d\}$. For every $y$ outside $\{a,b,c,d\}$ we have $b\pf cy$ and $c\pf dy$. So $(a,b,c,d)$ is a closing prefix, and Lemma~\ref{lem:closing} applies, unless the window $(a,b,c,d)$ is bad. Suppose that it is bad for all choices of $d$ and $a$. Then
+\[
+d\pf ba\quad\text{and}\quad a\pf cd\qquad\text{for all }a\notin\{b,c,d\}.
+\]
+Since also $b\pf cd$, the agent $c$ ranks $d$ last. Thus every agent is ranked last by its favourite. In particular, $d$ is not the favourite of $c$, so $b$ is the favourite of $c$, and $b$ ranks $c$ last. Together with $d\pf ba$ this shows that $d$ is the favourite of $b$. So the map that sends each agent to its favourite has all its cycles of length three and is a permutation, and $3$ divides $n$.
+\end{proof}
+
+The condition on $n$ in (b) cannot be dropped from this argument. For $n=9$, $12$ and $15$ a computer search finds profiles without a closing prefix of length $4$.
+
+\section{A prescribed start for many agents}\label{sec:start}
+
+We prove Theorem~\ref{thm:A}(c) with Lemma~\ref{lem:five} and two further lemmas on states. The numbers $N_0$ in the three parts of Theorem~\ref{thm:A} may be different; we take the largest.
+
+\begin{lemma}[Absorption]\label{lem:abs}
+Let $(\mathbf p,M)$ be a state with $|M|\ge4$, and let $u\notin M$ be an unplaced agent. Then $\mathbf p$ can be prolonged by $p_1,p_2,u$ with $p_1,p_2\in M$ to a state $(\mathbf p',M')$ with $M'\subseteq M$ and $|M'|\ge|M|/2-2$.
+\end{lemma}
+
+\begin{proof}
+Let $s'$ be the last agent of $\mathbf p$. At least half of the agents of $M$ agree on $\{s',u\}$; let $C$ be the set of these. Let $p_1$ be the least and $p_2$ the most preferred member of $C$ in the ranking of $u$, and $M'=C\setminus\{p_1,p_2\}$. For distinct $d,e\in M'$ the window $(s',p_1,p_2,u)$ is good since $p_1$ and $p_2$ agree on $\{s',u\}$, the window $(p_1,p_2,u,d)$ is good since $d\pf up_1$, and $(p_2,u,d,e)$ is good since $p_2\pf ue$. The earlier windows are good because $p_1,p_2\in M$.
+\end{proof}
+
+\begin{lemma}[Finish]\label{lem:fin}
+Let $(\mathbf p,M)$ be a state such that the set of all unplaced agents is homogeneous and $|M|\ge7$. Then $\mathbf p$ is an initial segment of a stable order of all agents.
+\end{lemma}
+
+\begin{proof}
+Flipping the set of all unplaced agents if necessary, we may assume that $\mathcal L\succ\mathcal H$ for it. Let $s'$ be the last agent of $\mathbf p$, and let $p_3$ be the second largest member of $M$. Of three further members of $M$ that are lower than $p_3$, some two, $p_1<p_2$, agree on $\{s',p_3\}$. Let $u_1<\dots<u_k$ be the unplaced agents higher than $p_3$, so $k\ge1$, and let $d_1>d_2>\cdots$ be the unplaced agents lower than $p_3$ other than $p_1,p_2$. We show that the order
+\[
+\mathbf p,\ p_1,p_2,p_3,\ u_1,\dots,u_k,\ d_1,d_2,\dots
+\]
+is stable. The windows up to $(\cdot,s',p_1,p_2)$ are good since $p_1,p_2\in M$, and $(s',p_1,p_2,p_3)$ is good by the choice of $p_1,p_2$. The sequence $p_1,p_2,p_3,u_1,\dots,u_k$ is increasing, and $d_1,d_2,\dots$ is decreasing. Let $y'',y',y$ be the three agents before $d_1$; then $y''<y'<y$ and $d_1<p_3\le y'$. The windows that contain agents of both sequences are good:
+\begin{itemize}
+\item $(y'',y',y,d_1)$ and $(y,d_1,d_2,d_3)$ by Lemma~\ref{lem:M};
+\item $(y',y,d_1,d_2)$, since $d_1$ prefers $d_2\in\mathcal L$ to $y'\in\mathcal H$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}\textup{(c)}]
+We show that $\KK_5(N)$ holds for all large $N$. Let $R$ be such that every set of $R$ agents contains a homogeneous set with $20\cdot2^{99}$ members, and let $N\ge R+5$. Let $|S|=5$. Take a homogeneous set $M_0\subseteq V\setminus S$ with $|M_0|=20\cdot2^{99}$, and let $Q=V\setminus M_0$; so $S\subseteq Q$. Start with the state $((s),S)$. We always have a state $(\mathbf p,M)$ with $M\subseteq Q$ and $|M|\ge5$.
+
+As long as $Q$ has at least $96$ unplaced members, apply Lemma~\ref{lem:five} with five members of $M$, with the other unplaced members of $Q$ as $Z$, and with $q=5$. When $Q$ has at most $95$ unplaced members, apply Lemma~\ref{lem:five} once with $Z=M_0$ and $q=2^{99}$. This gives a state with $M\subseteq M_0$ and $|M|\ge2^{99}$, and at most $93$ members of $Q$ are unplaced. Absorb them one after another by Lemma~\ref{lem:abs}. Each time $|M|+4$ becomes at least half of its former value. So in the end $|M|+4\ge2^{99}/2^{93}=64$, and $|M|\ge7$. The unplaced agents form a subset of $M_0$, and Lemma~\ref{lem:fin} completes the order. The second and the third agent of the order are the first two agents appended in the first step, and they belong to $S$.
+\end{proof}
+
+\section{Few agents}\label{sec:few}
+
+This section proves Theorem~\ref{thm:C} and Theorem~\ref{thm:D}(b). The statements marked ``by computer'' are decided by the searches of Section~\ref{sec:comp}.
+
+\begin{proposition}\label{prop:base}
+By computer: $\KK_3(N)$ holds for $4\le N\le9$, and $\UU(1,2,2;6)$, $\UU(3,1,2;6)$, $\UU(1,2,2;7)$ and $\UU(2,1,2;7)$ hold.
+\end{proposition}
+
+These statements are decided directly, over all orders of the kind in question. For larger $N$ we use the step lemma. Fix $N$, a goal $\KK_m(N)$, and for some lengths $\ell$ a list of shapes $(p,q,r)$ for which $\UU(p,q,r;N-\ell)$ is known. By Lemma~\ref{lem:step}, a profile that violates $\KK_m(N)$ has the following property for some $m$-set $S$:
+\begin{equation}\label{eq:search}
+\parbox{0.82\textwidth}{for every good prefix $(s,p_1,\dots,p_\ell)$ with $p_1,p_2\in S$ and a listed length $\ell$, the sets $D,E$ violate \eqref{eq:shape} for every listed shape.}
+\end{equation}
+If a search shows that no profile satisfies \eqref{eq:search}, then $\KK_m(N)$ is proved. Table~\ref{tab:steps} lists the searches.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{\quad}l@{}}
+\hline
+goal&known for $\ell=2$&known for $\ell=3$&known for $\ell=4$\\
+\hline
+$\KK_4(10)$, $\KK_5(10)$&$\KK_3(8)$&$\KK_3$, $(1,2,2)$, $(2,1,2)$ at $7$&$\KK_3$, $(1,2,2)$, $(3,1,2)$ at $6$\\
+$\KK_5(11)$&$\KK_3(9)$&$\KK_3(8)$&$\KK_3$, $(1,2,2)$, $(2,1,2)$ at $7$\\
+$\KK_5(12)$&$\KK_5(10)$&$\KK_3(9)$&$\KK_3(8)$\\
+$\KK_5(13)$&$\KK_5(11)$&$\KK_5(10)$&$\KK_3(9)$\\
+$\KK_7(14)$&$\KK_5(12)$&$\KK_5(11)$&$\KK_4(10)$\\
+$\TT(18)$&&&$\KK_5(13)$\\
+$\TT(19)$&$\KK_{13}(16)$&$\KK_{12}(15)$&$\KK_{12}(14)$; and $\KK_5(13)$ for $\ell=5$\\
+\hline
+\end{tabular}
+\caption{The searches that use the step lemma. In each case no profile satisfies \eqref{eq:search}. For $\TT(18)$ and $\TT(19)$ the set $S$ is the set of all agents other than $s$.}\label{tab:steps}
+\end{table}
+
+\begin{theorem}\label{thm:K5}
+$\KK_5(N)$ holds for $5\le N\le13$, and $\KK_4(10)$ and $\KK_7(14)$ hold.
+\end{theorem}
+
+\begin{proof}
+For $N\le9$ the first statement follows from $\KK_3(N)$. The rest is by computer, by the searches of Table~\ref{tab:steps} in the order listed there.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+$\TT(n)$ is trivial for $n\le3$, and $\TT(4)$ and $\TT(5)$ are Lemma~\ref{lem:T45}. For $6\le n\le14$ it follows from $\KK_5(n-1)$. By Lemma~\ref{lem:two} with $t=5$, the statements $\KK_5(12)$ and $\KK_5(13)$ give $\KK_{12}(14)$ and $\KK_{12}(15)$, and hence $\TT(15)$ and $\TT(16)$. By Lemma~\ref{lem:two} with $t=7$ and $N=m=16$, $\KK_7(14)$ gives $\KK_{16}(16)$, which is $\TT(17)$; this also follows from $\KK_5(13)$ by Lemma~\ref{lem:three}(a), without $\KK_7(14)$. By Lemma~\ref{lem:three}(b) with $t=5$, $\KK_5(13)$ gives $\KK_{13}(16)$. So all statements used for $\TT(18)$ and $\TT(19)$ in Table~\ref{tab:steps} are available, and these two follow by computer.
+
+Finally, $\PP(n)$ is trivial for $n\le3$. For $4\le n\le21$ it follows from $\TT(n-2)$ by Proposition~\ref{prop:PT}(a), and $\PP(22)$ follows from $\TT(19)$ by Proposition~\ref{prop:PT}(b), since $3$ does not divide $22$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\textup{(b)}]
+By Theorem~\ref{thm:K5}, $\KK_5(N)$ holds for $5\le N\le13$. If $\HH(14)$ holds, then Lemma~\ref{lem:mono} with $N_1=14$ gives $\KK_5(N)$ for every $N\ge10$. The rest is as in the proof of Theorem~\ref{thm:D}(a).
+\end{proof}
+
+A profile that violates $\HH(14)$ would have to satisfy the following. For the $20$ sequences with $\ell=2$, the $240$ with $\ell=3$ and the $2640$ with $\ell=4$, each sequence has a bad window or at most four unplaced agents in $D\cap E$. Such a profile would refute neither $\KK_5(14)$, for which longer prefixes and other shapes can be used, nor $\HH(N)$ for larger $N$, nor $\PP(n)$ for any $n$. For $N=12$ such a profile exists.
+
+\begin{proposition}\label{prop:H12}
+$\HH(12)$ is false. For the profile of Table~\ref{tab:H12} on the agents $s,1,\dots,12$ and the set $S=\{1,2,3,4,5\}$, no good prefix $(s,p_1,\dots,p_\ell)$ with $p_1,p_2\in S$ and $2\le\ell\le4$ has more than four agents in $D\cap E$.
+\end{proposition}
+
+\begin{proof}
+By inspection of all $20+200+1800$ sequences with a computer.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}r@{\ :\ \ }l@{\qquad}r@{\ :\ \ }l@{}}
+\hline
+$1$&$6,11,12,7,8,9,2,3,4,5,10,s$&$7$&$9,3,8,10,11,1,4,5,2,6,12,s$\\
+$2$&$8,12,6,10,11,7,1,3,5,4,9,s$&$8$&$6,1,10,3,4,5,2,9,11,7,12,s$\\
+$3$&$12,11,s,6,2,1,5,4,9,7,10,8$&$9$&$11,6,2,8,5,3,4,1,12,10,7,s$\\
+$4$&$7,s,6,12,2,1,9,5,11,3,8,10$&$10$&$2,9,1,3,4,5,8,7,11,6,12,s$\\
+$5$&$7,6,s,12,1,2,9,4,10,3,8,11$&$11$&$10,8,7,5,4,1,12,2,6,3,9,s$\\
+$6$&$7,10,12,11,9,3,4,2,5,1,8,s$&$12$&$8,10,7,9,5,4,11,2,3,6,1,s$\\
+\hline
+\end{tabular}
+\caption{A profile that violates $\HH(12)$ for $S=\{1,\dots,5\}$. Each agent's ranking is listed from best to worst. The ranking of $s$ plays no role.}\label{tab:H12}
+\end{table}
+
+\section{Small cases on other seat graphs}\label{sec:small}
+
+\subsection{Cycles and real scores}
+
+\begin{proof}[Proof of Theorem~\ref{thm:E}]
+(a) Table~\ref{tab:cyc} gives a profile for each $n=4,\dots,9$. That it has no stable cyclic order is checked by trying all $(n-1)!$ cyclic orders with a computer. By Theorem~\ref{thm:A}(a) there is no such profile for $n\ge N_0$.
+
+(b) Consider the scores
+\[
+\begin{pmatrix}\cdot&1&-1\\-1&\cdot&1\\1&-1&\cdot\end{pmatrix},\qquad
+\begin{pmatrix}\cdot&1&-1&-2\\-1&\cdot&1&2\\-1&-3&\cdot&-2\\1&-2&-1&\cdot\end{pmatrix},\qquad
+\begin{pmatrix}\cdot&2&1&-1&-2\\-2&\cdot&-1&1&2\\-4&-3&\cdot&-2&-1\\1&-3&-1&\cdot&-2\\1&-3&-1&-2&\cdot\end{pmatrix},
+\]
+where the entry in row $i$ and column $j$ is $\sigma_i(j)$. In each case all $n!$ orders have a blocking pair of adjacent agents; this is again checked by trying them. That no instance exists for $n=6,\dots,9$ is decided by the search described in Section~\ref{sec:comp}.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}r@{\quad}l@{}}
+\hline
+$n$&rankings of the agents $0,1,\dots,n-1$\\
+\hline
+$4$&$123\ \ 032\ \ 103\ \ 021$\\
+$5$&$1234\ \ 0234\ \ 4013\ \ 2014\ \ 3012$\\
+$6$&$12345\ \ 54320\ \ 54310\ \ 54210\ \ 53210\ \ 02341$\\
+$7$&$123456\ \ 654320\ \ 654310\ \ 654210\ \ 653210\ \ 640321\ \ 032145$\\
+$8$&$1234567\ \ 6574302\ \ 1756340\ \ 1204567\ \ 1203567\ \ 2347061\ \ 2034571\ \ 0324651$\\
+$9$&$12345678\ \ 83276504\ \ 83760541\ \ 84506721\ \ 21305678\ \ 12304678\ \ 13240578\ \ 21340658\ \ 75604123$\\
+\hline
+\end{tabular}
+\caption{Profiles without a stable cyclic order. Each ranking is written as a word, from best to worst.}\label{tab:cyc}
+\end{table}
+
+One symmetric class of profiles never gives such an example for odd $n$.
+
+\begin{proposition}\label{prop:circ}
+Let $n\ge5$ be odd and let the agents be the residues modulo $n$. Suppose that agent $i$ prefers $i+a$ to $i+b$ if and only if agent $0$ prefers $a$ to $b$. Then for some unit $e$ modulo $n$ the order $0,e,2e,\dots,(n-1)e$ is a stable cyclic order.
+\end{proposition}
+
+\begin{proof}
+All windows of this order are translates of $(0,e,2e,3e)$, so either all are bad or none is. If they are bad, then agent $2e$ prefers $0$ to $3e$, that is, agent $0$ prefers $-2e$ to $e$. Suppose that this happens for every unit $e$. Since $n$ is odd, $-2$ is a unit, and agent $0$ prefers $-2e$ to $e$, $4e$ to $-2e$, $-8e$ to $4e$, and so on. This chain is periodic, a contradiction.
+\end{proof}
+
+\subsection{Trees}
+
+\begin{proposition}\label{prop:trees}
+\begin{enumerate}
+\item[\textup{(a)}] A tree in which at most one edge joins two vertices that are not leaves has a neighbourhood stable assignment for all non-negative scores.
+\item[\textup{(b)}] Every tree on at most $8$ vertices has a neighbourhood stable assignment for all non-negative scores.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) As in Section~\ref{sec:subdiv}, an edge at a leaf never blocks. If the only other edge blocks in some assignment, exchange its two agents. Both strictly gain, so both would strictly lose by the reverse exchange, and the new assignment is neighbourhood stable.
+
+(b) By computer, for all trees that are not covered by (a) (Section~\ref{sec:comp}). For one of them we also give a proof by hand, in Lemma~\ref{lem:spider}.
+\end{proof}
+
+\begin{lemma}\label{lem:spider}
+Let $G$ be the tree on $8$ vertices that consists of a vertex $v$ and three paths with $3$, $2$ and $2$ vertices attached to $v$ by an end. Then $G$ has a neighbourhood stable assignment for all non-negative scores.
+\end{lemma}
+
+\begin{proof}
+Refine the scores to rankings. For an agent $p$ let $F(p)$ be the set of its three favourites, and let $W(p)$ be the set of the other four agents. Seat $p$ on $v$, the members of $F(p)$ next to it, and the members of $W(p)$ on the other four vertices. By \eqref{eq:star} no edge at $v$ blocks. If $u$ is the first agent on the long path, followed by $a$ and $b$, then the only edge that can block is $ua$, and it blocks only if the window $(p,u,a,b)$ is bad.
+
+Suppose that there is no neighbourhood stable assignment. Then for every $p$, every $u\in F(p)$ and all distinct $a,b\in W(p)$ the window $(p,u,a,b)$ is bad, that is, $b\pf up$ and $p\pf ab$. So every $u\in F(p)$ ranks $p$ below all four members of $W(p)$, hence among its last three, and every $a\in W(p)$ ranks $p$ above the other three members of $W(p)$, hence among its first four. Thus $u\in F(p)$ if and only if $p$ is among the last three of $u$.
+
+Let $p$ be the fourth in the ranking of $x$. Then $p$ is neither among the first three nor among the last three of $x$. So $x$ is not among the last three of $p$ and not in $F(p)$, that is, $x$ is the fourth in the ranking of $p$. Hence $W(p)$ consists of $x$ and the last three of $p$, and $W(x)$ of $p$ and the last three of $x$. Since $x\in W(p)$, it ranks $p$, which is its fourth, above the last three of $p$. So these are also the last three of $x$. Let $r$ be one of them. Then $r,x\in W(p)$ gives $p\pf rx$, and $r,p\in W(x)$ gives $x\pf rp$, a contradiction.
+\end{proof}
+
+\subsection{Swaps at distance at most two}
+
+Suppose that two agents may also exchange seats if they are at distance two. Let $w,x,m,y,z$ be consecutive. If $x$ and $y$ exchange seats, both keep the neighbour $m$, $x$ trades $w$ for $z$, and $y$ trades $z$ for $w$. So the exchange is judged by the same condition \eqref{eq:bad}, applied to $(w,x,y,z)$. At an end of a path, one of the two agents only loses a neighbour. Berriaud et al.\ proved that for two non-negative values the path always has an assignment that is stable against these swaps \cite[Theorem~13]{BCW}.
+
+\begin{proposition}\label{prop:d2}
+By computer, for swaps at distance at most two and non-negative scores the following hold.
+\begin{enumerate}
+\item[\textup{(a)}] Every instance on the path with $n$ vertices has a stable assignment for $n=5,6,7,8$.
+\item[\textup{(b)}] For each $n=5,6,\dots,13$ there is an instance on the cycle with $n$ vertices without a stable assignment.
+\item[\textup{(c)}] For $n=14,\dots,20$ every instance on the cycle with $n$ vertices and with three classes of agents has a stable assignment.
+\end{enumerate}
+\end{proposition}
+
+Here an instance has three \emph{classes} if the agents are partitioned into three sets and $\sigma_i(j)$ depends only on the classes of $i$ and $j$. The instances for (b) can be taken with three classes; they are given in Table~\ref{tab:d2}. For $n=5$ the statement (b) is known \cite{BCW}, and we do not claim it as new for $n=6,7$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+\hline
+$n$&class sizes $(|A|,|B|,|C|)$&rankings of the classes by members of $A$; $B$; $C$\\
+\hline
+$5,6,7$&$(1,1,3)$, $(1,1,4)$, $(1,1,5)$&$C\succ B\succ A$;\quad $B\succ A\succ C$;\quad $B\succ C\succ A$\\
+$8,9,10,11$&$(1,2,5)$, $(1,2,6)$, $(1,3,6)$, $(1,3,7)$&$C\succ B\succ A$;\quad $A\succ C\succ B$;\quad $B\succ C\succ A$\\
+$12,13$&$(2,3,7)$, $(2,4,7)$&$C\succ A\succ B$;\quad $A\succ C\succ B$;\quad $B\succ C\succ A$\\
+\hline
+\end{tabular}
+\caption{Instances on the cycle without an assignment that is stable against swaps at distance at most two. An agent gives equal scores to the members of a class.}\label{tab:d2}
+\end{table}
+
+\section{Limits of the methods}\label{sec:limits}
+
+\subsection{Closing prefixes can be long}
+
+Lemma~\ref{lem:closing} suggests proving $\TT(n)$ for all $n$ by finding, from every agent, a closing prefix of bounded length. This is impossible.
+
+For $m\ge2$ let $\mathcal D_m$ be the following profile on $n=2m+2$ agents: an agent $r$ and the residues modulo $2m+1$. Residue $i$ ranks
+\[
+i+m\succ i+m-1\succ\dots\succ i+1\succ r\succ i-1\succ i-2\succ\dots\succ i-m .
+\]
+The ranking of $r$ plays no role.
+
+\begin{theorem}\label{thm:Dm}
+In $\mathcal D_m$ the shortest closing prefix that starts with $r$ has exactly $m+3=n/2+2$ agents. Nevertheless, every agent starts a stable order.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.9]
+\foreach \i in {0,...,8} \coordinate (v\i) at ({90-40*\i}:1);
+\draw[gray!50] (0,0) circle[radius=1];
+\draw[->,thick,shorten >=9pt,shorten <=8pt] (0,0)--(v0);
+\foreach \a/\b in {0/1,1/2,2/8,8/7,7/4} \draw[->,thick,shorten >=9pt,shorten <=9pt] (v\a)--(v\b);
+\foreach \i in {0,1,2,8,7,4} \node[draw,circle,fill=white,inner sep=0pt,minimum size=15pt] at (v\i) {\small$\i$};
+\foreach \i in {3,5,6} \node[draw,circle,dashed,fill=white,inner sep=0pt,minimum size=15pt] at (v\i) {\small$\i$};
+\node[draw,circle,fill=white,inner sep=0pt,minimum size=15pt] at (0,0) {\small$r$};
+\foreach \i/\k in {0/2,1/3,2/4,8/5,7/6,4/7} \node[gray!80!black] at ({90-40*\i}:1.27) {\scriptsize\k};
+\node[gray!80!black] at (-0.2,-0.12) {\scriptsize1};
+\end{tikzpicture}
+\caption{The closing prefix $r,0,1,2,8,7,4$ in $\mathcal D_4$, with $7=m+3$ agents. The small numbers give the places in the prefix; the dashed agents are not in it.}\label{fig:Dm}
+\end{figure}
+
+\begin{proof}
+Say that $i$ \emph{likes} $j$ if $j-i\in\{1,\dots,m\}$ modulo $2m+1$, and \emph{dislikes} $j$ if $i-j\in\{1,\dots,m\}$. For any two residues, exactly one likes the other. A liked agent is better the farther ahead it is, and a disliked agent is worse the farther behind it is.
+
+\emph{Stable orders.} In the order $r,0,1,\dots,2m$ the window $(i,i+1,i+2,i+3)$ is good since $i+2$ prefers $i+3$, which it likes, to $i$, which it dislikes. The window $(r,0,1,2)$ is good since $1$ likes $2$. In the order $0,1,\dots,2m,r$ the last window $(2m-2,2m-1,2m,r)$ is good since $2m$ prefers $r$ to $2m-2$. By rotation every residue starts a stable order.
+
+\emph{Upper bound.} The sequence $r,0,1,\dots,m-2,-1,-2,m$ has $m+3$ distinct agents (Figure~\ref{fig:Dm}). The likes of its last agent $m$ are, from the best, $2m=-1$, then $2m-1=-2$, and then others. So $m$ prefers $-2$ to every agent outside the sequence. Let $y$ be outside the sequence. The likes of $-2$ are $-1,0,\dots,m-2$, all in the sequence. So $-2$ dislikes $y$ and prefers $-1$ to it, and $(-1,-2,m,y)$ is good. The inner windows are good for the following reasons.
+\begin{itemize}
+\item $(i,i+1,i+2,i+3)$ with $0\le i\le m-5$, and $(r,0,1,2)$ for $m\ge4$: as above.
+\item $(m-4,m-3,m-2,-1)$ for $m\ge4$: $m-3$ dislikes both outer agents and prefers $m-4$, which is nearer. For $m=3$ the window is $(r,0,1,-1)$, and $0$ prefers $r$ to $-1$.
+\item $(m-3,m-2,-1,-2)$ for $m\ge3$, and $(r,0,-1,-2)$ for $m=2$: the second agent $m-2$ ranks $-2$ last.
+\item $(m-2,-1,-2,m)$: the agent $-1$ ranks $m$ last.
+\end{itemize}
+
+\emph{Lower bound.} Let a closing prefix start with $r$, and let $P$ be the set of its agents. It has more than two agents, since nobody ranks $r$ first. Let $a,b,c$ be its last three agents. By rotation we may assume $c=0$. Since $r$ is the first agent, $b\ne r$.
+
+\emph{Case 1: $b=-j$ with $1\le j\le m$.} Agent $0$ prefers $1,\dots,m$ to $b$, so all of them belong to $P$, and $|P|\ge m+3$.
+
+\emph{Case 2: $b=j$ with $1\le j\le m$.} Agent $0$ prefers $j+1,\dots,m$ to $b$, so these belong to $P$. The set $J=\{-m,\dots,-(m+1-j)\}$ consists of the $j$ best agents in the ranking of $j$ and of the $j$ worst in the ranking of $0$. If $a\notin J$, then $y\pf ja$ and $a\pf0y$ for every $y\in J$, so $(a,j,0,y)$ is bad. Therefore $J\subseteq P$. Then $P$ contains $r$, $0$, the residues $j,\dots,m$ and $J$, so $|P|\ge2+(m-j+1)+j=m+3$.
+
+It remains to exclude $a\in J$. Call a triple $(x,y,z)$ of residues \emph{twisted} if $x$ likes $z$, $z$ likes $y$ and $y$ likes $x$. If $a\in J$, then $(a,b,c)=(a,j,0)$ is twisted. We claim: if $(x,y,z)$ is twisted, $v\notin\{x,y,z\}$ and $(v,x,y,z)$ is good, then $v\ne r$ and $(v,x,y)$ is twisted. This gives a contradiction, since going backwards from $(a,b,c)$ we would never reach the first agent $r$.
+
+To prove the claim, note first that for $v=r$ we have $z\pf xr$ and $r\pf yz$, so the window is bad. Let $v$ be a residue. By rotation let $x=0$, $z=k$ and $y=k+l$ with $1\le k,l\le m$. As $y$ likes $x$, $k+l\ge m+1$. The window is good if and only if $v\pf0k$ or $k\pf yv$. The first means $k+1\le v\le m$. The second means that $v$ is farther behind $y$ than $k$ is, that is, $k+l-m\le v\le k-1$. In both cases $1\le v\le m$ and $1\le k+l-v\le m$, so $x$ likes $v$ and $v$ likes $y$. Hence $(v,x,y)$ is twisted.
+\end{proof}
+
+\subsection{\texorpdfstring{An obstacle for $\KK_3$}{An obstacle for K3}}
+
+The step lemma with a shape $(p,q,r)$, $r\ge2$, needs two unplaced agents that may follow the prefix in both orders. For $\KK_3$ such a pair need not exist, for any length of the prefix.
+
+For $n\ge2$ let $\mathcal W_n$ be the profile on $s$, $S=\{A,B,C\}$ and $z_1,\dots,z_n$ with the rankings
+\begin{align*}
+z_i:&\quad z_{i+1}\succ\dots\succ z_n\succ B\succ A\succ C\succ z_1\succ\dots\succ z_{i-1}\succ s,\\
+A:&\quad z_1\succ\dots\succ z_n\succ s\succ C\succ B,\\
+B:&\quad A\succ C\succ s\succ z_1\succ\dots\succ z_n,\\
+C:&\quad z_1\succ\dots\succ z_n\succ s\succ A\succ B.
+\end{align*}
+The ranking of $s$ plays no role. The profile has $N=n+3$ agents besides $s$.
+
+\begin{theorem}\label{thm:W}
+Let $\mathbf p=(s,p_1,p_2,\dots)$ be a good prefix in $\mathcal W_n$ with $p_1,p_2\in S$ and with at least two unplaced agents. There are no two unplaced agents $d,e$ such that all windows of both $\mathbf p,d,e$ and $\mathbf p,e,d$ are good. Nevertheless, $s,A,B,C,z_1,\dots,z_n$ is a stable order.
+\end{theorem}
+
+So for every $N\ge5$, $\KK_3(N)$ cannot be derived by a step that fixes such a prefix and then needs two agents allowed next in both orders. This does not exclude steps that use shapes $(p,q,r)$ with $r\le1$, and it says nothing against $\KK_3(N)$ itself.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.45]
+\draw[gray!60] (0,0) circle[radius=1];
+\foreach \i/\l in {0/z_1,1/z_2,2/z_3,3/z_4,4/B,5/A,6/C} \node[draw,circle,fill=white,inner sep=0pt,minimum size=17pt] at ({90-360*\i/7}:1) {\small$\l$};
+\draw[->] ({100}:0.55) arc[start angle=100,end angle=-140,radius=0.55];
+\node at (0,0) {\small$\mathcal R$};
+\end{tikzpicture}
+\caption{The cyclic order $\mathcal R$ for $n=4$.}\label{fig:ring}
+\end{figure}
+
+\begin{proof}
+Let $X$ and $Y$ be the agents $A$ and $C$, in either order. From the rankings one reads off that
+\[
+z_i\pf Xs\pf XY\pf XB,\qquad X\pf Bs\pf Bz_i,\qquad B\pf{z_i}X,
+\]
+and that for $i\ne j$ and $T\in S$
+\begin{equation}\label{eq:zz}
+z_j\pf{z_i}T\quad\text{if and only if}\quad j>i .
+\end{equation}
+We say that an unplaced agent \emph{can follow} a good prefix if the new window is good. Call two unplaced agents a \emph{free pair} for a prefix if they may follow it in both orders. We have to show that there is never a free pair.
+
+\emph{The first steps.} Up to the names $X$ and $Y$, there are three possibilities for $(p_1,p_2)$.
+
+$(Y,B)$: no $z_i$ can follow, since $z_i\pf Ys$ and $s\pf Bz_i$. So there is no free pair, and only $X$ can follow. After $(s,Y,B,X)$ every $z_i$ can follow, since $Y\pf Bz_i$.
+
+$(B,X)$: $Y$ cannot follow, since $Y\pf Bs$ and $s\pf XY$. Every $z_i$ can follow, since $s\pf Bz_i$.
+
+$(Y,X)$: every $z_i$ can follow, since $z_i\pf Xs$, and $B$ can follow, since $s\pf YB$. The window $(Y,X,B,z_i)$ is bad, since $z_i\pf XY$ and $Y\pf Bz_i$. So $B$ is in no free pair, and no agent can follow $(s,Y,X,B)$.
+
+It remains to consider the prefixes that begin with $(s,Y,B,X)$, $(s,B,X)$ or $(s,Y,X)$, where the next agent after $X$, if there is one, is some $z_i$. Let $T\in\{B,Y\}$ be the agent before $X$. The window $(T,X,z_i,z_j)$ is bad if and only if $T\pf{z_i}z_j$, because $z_j\pf XT$; by \eqref{eq:zz} this means $j<i$. So there is no free pair directly after $X$. After $(T,X,z_i)$ the agents $z_k$ with $k>i$ can follow. If $T=B$, then $Y$ cannot follow, since $Y\pf XB$ and $B\pf{z_i}Y$. If $T=Y$, then $B$ can follow, since $Y\pf XB$. There is no free pair among these agents: for $i<k<l$ the window $(X,z_i,z_l,z_k)$ is bad, since $z_k\pf{z_i}X$ and $X\pf{z_l}z_k$, and $(X,z_i,B,z_k)$ is bad, since $z_k\pf{z_i}X$ and $X\pf Bz_k$.
+
+\emph{Later steps.} Let $\mathcal R$ be the cyclic order $z_1,\dots,z_n,B,A,C$ (Figure~\ref{fig:ring}). We say that an agent $x\ne s$ \emph{follows $\mathcal R$} on a pair of agents if it prefers the one that is met first when one goes forward in $\mathcal R$ from $x$. From the rankings one reads off:
+\begin{equation}\label{eq:follow}
+\parbox{0.82\textwidth}{the agents $z_i$ and $B$ follow $\mathcal R$ on all pairs not containing $s$; $A$ and $C$ follow $\mathcal R$ on all pairs $\{z_i,z_j\}$.}
+\end{equation}
+Three agents $(w,x,c)$ are \emph{positive} if, going forward from $x$, one meets $c$ before $w$. Let $(w,x,c)$ be the last three agents of a good prefix in which at least two agents stand after $X$. We show by induction on the length that $(w,x,c)$ is positive and that there is no free pair. For the shortest such prefixes the triple is $(X,z_i,z_k)$ with $k>i$ or $(X,z_i,B)$, and it is positive.
+
+Let $d$ and $e$ be unplaced. We use the opinions of $x$ and $c$ on $\{w,d\}$, of $c$ on $\{x,d\}$ and $\{x,e\}$, of $d$ on $\{x,e\}$ and of $e$ on $\{x,d\}$. All of them follow $\mathcal R$. By \eqref{eq:follow} this can be in doubt only for an opinion of $Y$, in the case that $Y$ stands or is placed after $X$. Then the prefix begins with $(s,B,X)$, and at least two agents $z_j$ stand between $X$ and $Y$, since $Y$ can follow neither $(s,B,X)$ nor $(s,B,X,z_i)$. So $Y$ is asked only about agents $z_j$.
+
+The window $(w,x,c,d)$ is bad if and only if $d$ lies strictly between $x$ and $c$ in $\mathcal R$. Indeed, $d\pf xw$ means that $d$ lies between $x$ and $w$ going forward, $w\pf cd$ means that $d$ does not lie between $c$ and $w$ going forward, and going forward from $x$ one meets $c$ before $w$. So an agent $d$ that can follow lies between $c$ and $x$ going forward from $c$, and then $(x,c,d)$ is positive. Suppose that $d$ and $e$ can both follow, and that $d$ is met before $e$ going forward from $c$. Then $d\pf cx$, and $x\pf ed$, since going forward from $e$ one meets $x$ before $d$. So $(x,c,e,d)$ is bad, and $d,e$ are not a free pair.
+
+\emph{The stable order.} In $s,A,B,C,z_1,\dots,z_n$ the windows are good, for these reasons: $(s,A,B,C)$ since $s\pf AC$; $(A,B,C,z_1)$ since $A\pf Bz_1$; $(B,C,z_1,z_2)$ since $z_2\pf{z_1}B$; $(C,z_1,z_2,z_3)$ since $z_3\pf{z_2}C$; and $(z_i,z_{i+1},z_{i+2},z_{i+3})$ since $z_{i+3}\pf{z_{i+2}}z_i$.
+\end{proof}
+
+\subsection{Tournaments instead of rankings}
+
+The definition of a bad window uses only the opinion of each agent on pairs of others. So stable orders are defined also if every agent has an arbitrary tournament on the other agents instead of a ranking, that is, if opinions need not be transitive.
+
+\begin{proposition}\label{prop:tour}
+By computer: if every one of $n$ agents, $4\le n\le9$, has an arbitrary tournament on the other agents, then every agent starts a stable order.
+\end{proposition}
+
+So for these $n$ transitivity is not what makes $\TT(n)$ true. To our knowledge there is no such statement in the literature on tournaments. The nearest work that we know is that of Devine and Milans \cite{DM} on spanning tight paths. As explained in Section~\ref{sec:intro}, their theorem for sets of four vertices needs more than $22$ good orderings of each set, and does not give this.
+
+\section{The computations}\label{sec:comp}
+
+All computations are exact. Those that prove the absence of a profile translate the question into a propositional formula and pass it to a satisfiability solver.
+
+\paragraph{Direct searches.} For every agent $i\ne s$ and every pair of other agents there is a variable that says which of the two $i$ prefers. Clauses for all triples make these opinions transitive. For every window there is a further variable, and clauses that make it true if the window is good. For every order of the kind in question there is one clause, which says that at least one of its windows is not good. The formula is satisfiable if and only if some profile has no stable order of this kind. For $\KK_3(N)$ the orders are those that start with $s$ and two members of $S$; there are $30240$ of them for $N=9$. For $\UU(p,q,r;N)$ they start with $s$, a member of $D'$ and a member of $E'$. For Theorem~\ref{thm:E}(a) all cyclic orders are used, for Proposition~\ref{prop:d2}(a) all orders, with the additional conditions for distance two, and for Proposition~\ref{prop:tour} all orders with a given first agent, without the transitivity clauses. For Theorem~\ref{thm:E}(b) every agent ranks the other agents together with the number $0$. By the computation in the proof of Theorem~\ref{thm:A}(b), an end swap then blocks only if $\sigma_{a_1}(a_3)>0>\sigma_{a_2}(a_3)$, and this is added to the clause of the order. Ties can be broken arbitrarily, since this can only create blocking pairs. The only assumption is on names. Agents that play the same role in the question are numbered in the order in which one fixed agent ranks them; this is a renaming and loses nothing.
+
+\paragraph{Searches with the step lemma.} For a line of Table~\ref{tab:steps} the variables are the same, and there are clauses for every sequence $(s,p_1,\dots,p_\ell)$ with $p_1,p_2\in S$ and a listed $\ell$. They say that one of its windows is bad, or that $D,E$ violate \eqref{eq:shape} for every listed shape. The conditions on the sizes are expressed by counters or by listing all subsets of the size in question. By Lemma~\ref{lem:step}, a profile that violates the goal satisfies the formula. So if the formula has no solution, the goal holds. Three assumptions reduce the search, and none of them loses a profile.
+\begin{enumerate}
+\item[(i)] Agents outside $S$ rank $s$ last. The agent $s$ is an outer agent only of the window $(s,p_1,p_2,p_3)$ or, for $\ell=2$, of the windows $(s,p_1,p_2,d)$. Their inner agents belong to $S$, so the opinion of an agent outside $S$ on $s$ is never asked.
+\item[(ii)] For $z\in S$ let $j(z)$ be the number of agents outside $S$ that $z$ ranks above $s$. Agent $1$ is a member of $S$ for which this number is largest. The search is split into the cases $j(1)=0,1,\dots,N-m$, which cover everything.
+\item[(iii)] The other members of $S$ are numbered in the order of the ranking of agent $1$, and so are the agents outside $S$.
+\end{enumerate}
+The assumptions are compatible: first agent $1$ is chosen, and then the others are numbered.
+
+For $\KK_7(14)$ the case $j(1)=7$ is split further. Consider the matrix with a row for each member of $S$ and a column for each of the seven agents outside $S$, whose entry says whether the row agent ranks the column agent above $s$. Let the members $1,2,3$ of $S$ have the three largest row sums. The columns, restricted to these three rows, are of eight kinds. The agents outside $S$ are interchangeable, so only the numbers of columns of each kind matter, up to permutations of rows with equal sums. For $j(1)=7$ this gives $70$ cases. In these cases row~$1$ consists of ones, and the following numbering replaces (iii): agents outside $S$ with columns of the same kind are numbered by the ranking of agent~$1$, and the members $4,\dots,7$ of $S$ by the ranking of one fixed agent outside~$S$.
+
+For $\TT(18)$ and $\TT(19)$ the set $S$ consists of all agents other than $s$, and only the last three agents $w,x,y$ of a prefix are used in the counting of $D\cap E$. The agents that precede them in the prefix are then counted although they are placed. This is compensated by asking for as many more agents: a prefix of length $\ell\ge4$ is taken to be usable for $\KK_t(N-\ell)$ if at least $t+\ell-3$ agents other than $s,w,x,y$ satisfy the conditions for $D\cap E$. So the formula demands less of a profile than the property \eqref{eq:search}, and if it has no solution, the goal is proved.
+
+\paragraph{Trees.} For a tree, an exchange along an edge replaces the set $A$ of the other neighbours of an agent by a set $B$. The formula uses, instead of the inequality between the two sums of scores, only consequences of it: for instance, if $|B|\le|A|$, then $B$ cannot be matched into $A$ so that every member of $B$ is matched to an agent that is preferred to it. An instance without a neighbourhood stable assignment satisfies the formula, so if the formula has no solution, every instance has one. This was the case for every tree with at most $8$ vertices that is not covered by Proposition~\ref{prop:trees}(a). All assignments up to symmetries of the tree are used.
+
+\paragraph{Three classes.} For Proposition~\ref{prop:d2}(c) it is enough to consider strict rankings of the three classes, $6^3=216$ for each choice of the class sizes, because breaking ties between classes can only create blocking pairs. For each of them a complete search over the cyclic words with the given numbers of letters finds a stable one.
+
+\paragraph{Verification.} Each of the searches with a negative outcome was carried out by two programs that share no code. The only exception is the tree of Lemma~\ref{lem:spider}, which is decided by one of the two programs and by the proof of that lemma. The four statements $\UU(p,q,r;N)$ of Proposition~\ref{prop:base}, the statements $\KK_3(N)$ for $N\le8$, and all searches of Table~\ref{tab:steps} except the one for $\KK_7(14)$, were decided with both of the solvers CaDiCaL and Glucose. For $\KK_7(14)$ both programs used CaDiCaL, and Glucose confirmed only a part of the cases; Theorem~\ref{thm:C} does not need this statement. We did not produce certificates that can be checked without a solver, so Theorem~\ref{thm:C} depends on the correctness of the solvers. Every profile and every instance given in this paper was confirmed by a direct enumeration that does not use a solver. For smaller parameters or weaker lists of known shapes the formulas do have solutions, and these were confirmed in the same way.
+
+\paragraph{Formalization.} The definitions of a profile, a bad window, a stable order, a stable cyclic order, a closing prefix and the statements $\PP$, $\TT$, $\KK_m$, $\UU$ and $\HH$ are formalized in Lean~4 with the library Mathlib, and the following statements are proved there.
+\begin{center}\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+\hline
+statement&name in Lean\\
+\hline
+$\KK_m(N)$ is $\UU(0,0,m;N)$&\texttt{K\_iff\_U}\\
+$\KK_m(N)$ implies $\KK_{m'}(N)$ for $m'\ge m$; $\KK_N(N)$ is $\TT(N+1)$&\texttt{K\_mono}, \texttt{K\_self\_iff\_T}\\
+Lemma~\ref{lem:step}, for every shape $(p,q,r)$&\texttt{prefix\_step}, \texttt{contains\_shape\_iff}\\
+Lemma~\ref{lem:two}&\texttt{K\_of\_K\_sub\_two}\\
+Lemma~\ref{lem:three}(a), (b)&\texttt{T\_of\_K\_sub\_three}, \texttt{K\_of\_K\_sub\_three}\\
+$\KK_5(N-2)$ and $\KK_5(N-4)$ imply $\KK_5(N)$ for $N\ge96$&\texttt{K5\_step}\\
+Theorem~\ref{thm:D}(a), second sentence, for $\KK_5(N)$ and $\TT(n)$&\texttt{K5\_of\_range}, \texttt{T\_of\_K5\_range}\\
+$\TT(n)$ implies $\PP(n)$; Theorem~\ref{thm:D}(a) for $\PP(n)$&\texttt{Ex\_of\_T}, \texttt{Ex\_of\_K5\_range}\\
+$\HH(N)$ for $N\ge96$; Theorem~\ref{thm:D}(a) as a whole&\texttt{H\_of\_ge\_96}, \texttt{theorem\_D\_a}\\
+Lemma~\ref{lem:mono}&\texttt{H\_mono}, \texttt{K5\_of\_H\_of\_range}\\
+Theorem~\ref{thm:C}, from the computed statements&\texttt{T\_le\_19}, \texttt{Ex\_le\_22}, \texttt{theorem\_C}\\
+Theorem~\ref{thm:D}(b), from the computed statements&\texttt{theorem\_D\_b}\\
+Lemma~\ref{lem:closing}&\texttt{closing\_prefix\_extends}\\
+Lemma~\ref{lem:T45}&\texttt{T\_four}, \texttt{T\_five}\\
+Proposition~\ref{prop:PT}(a), (b)&\texttt{P\_of\_T\_sub\_two}, \texttt{P\_of\_T\_sub\_three}\\
+Proposition~\ref{prop:H12}&\texttt{profile12\_fails}, \texttt{H12\_fails}\\
+Theorem~\ref{thm:E}(a), first sentence&\texttt{cycle\_unstable\_4}, \dots, \texttt{cycle\_unstable\_9}\\
+\hline
+\end{tabular}
+\end{center}
+The profiles in the last two lines are those of Tables~\ref{tab:H12} and~\ref{tab:cyc}, and the enumerations are evaluated by the kernel of Lean. All proofs are complete, and they use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In the lines for Theorem~\ref{thm:C} and Theorem~\ref{thm:D}(b) the statements decided by computer are hypotheses of the Lean theorems: $\KK_3(N)$ for $4\le N\le9$, $\KK_5(N)$ for $10\le N\le13$ and, for Theorem~\ref{thm:C}, $\TT(18)$ and $\TT(19)$; they are not proved in Lean. The hypothesis of \texttt{Ex\_le\_22} is $\TT(n)$ for $n\le19$. The formalization does not cover Observation~\ref{obs:red}, Theorems~\ref{thm:A} and~\ref{thm:B}, Lemma~\ref{lem:five} in its general form, the searches of Proposition~\ref{prop:base} and Table~\ref{tab:steps}, the remark on $n=9,12,15$ after Proposition~\ref{prop:PT}, the finiteness in Theorem~\ref{thm:E}(a), Theorem~\ref{thm:E}(b), the rest of Section~\ref{sec:small}, and Section~\ref{sec:limits}.
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+Does $\PP(n)$ hold for every $n$? By Theorem~\ref{thm:D} it is enough to prove $\HH(14)$, or $\KK_5(N)$ for $14\le N\le95$. Is $\HH(14)$ true? By Lemma~\ref{lem:mono} and Theorem~\ref{thm:D}(a), if $\HH(N)$ fails for some $N$, then $N\le95$. What is the least $N$ for which it holds?
+\end{question}
+
+\begin{question}
+Does every profile on $n\ge10$ agents have a stable cyclic order? Does the path with $n\ge6$ vertices have a neighbourhood stable assignment for all real scores? A positive answer to either question would imply $\PP(n)$ for the same $n$.
+\end{question}
+
+\begin{question}
+Does every tree have a neighbourhood stable assignment for all non-negative scores?
+\end{question}
+
+\begin{question}
+Does the path have an assignment that is stable against swaps at distance at most two, for all non-negative scores? With any two agents allowed to swap this fails for every $n\ge12$ \cite[Theorem~9]{BCW}.
+\end{question}
+
+\begin{question}
+Is there a polynomial algorithm that finds a stable order whenever one exists?
+\end{question}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material contains the profile of Table~\ref{tab:H12}, the profiles for $n=9,12,15$ mentioned after Proposition~\ref{prop:PT}, the profiles of Table~\ref{tab:cyc}, the programs that decide Proposition~\ref{prop:base}, the searches of Table~\ref{tab:steps}, Theorem~\ref{thm:E} and Propositions~\ref{prop:trees}, \ref{prop:d2} and~\ref{prop:tour}, control cases in which a profile must be found, a program that reads the tables and matrices of this paper and checks them by direct enumeration, a program that checks the orders in the proof of Lemma~\ref{lem:fin} and in Theorem~\ref{thm:Dm} for small parameters, and the Lean~4 formalization described in Section~\ref{sec:comp}. When a search with a solver finds a profile or an instance, the program prints it and checks it by direct enumeration.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{ALSV} H.~Aziz, G.~Lisowski, M.~Suzuki, J.~Vollen, Neighborhood stability in assignments on graphs, in: Web and Internet Economics, Lecture Notes in Computer Science, Springer, 2026, pp.~219--235, \url{https://doi.org/10.1007/978-3-032-18660-7_11}. Quoted and cited by the numbering of the preprint arXiv:2407.05240v1.
+
+\bibitem{BCW} D.~Berriaud, A.~Constantinescu, R.~Wattenhofer, Stable dinner party seating arrangements, in: Web and Internet Economics, Lecture Notes in Computer Science, Springer, 2023, pp.~3--20, \url{https://doi.org/10.1007/978-3-031-48974-7_1}. Cited by the numbering of arXiv:2305.09549v2.
+
+\bibitem{BBLM} D.~Bil\`o, V.~Bil\`o, P.~Lenzner, L.~Molitor, Topological influence and locality in swap Schelling games, Autonomous Agents and Multi-Agent Systems 36(2) (2022), 47, \url{https://doi.org/10.1007/s10458-022-09573-7}.
+
+\bibitem{BHJ25} H.~L.~Bodlaender, T.~Hanaka, L.~Jaffke, H.~Ono, Y.~Otachi, T.~C.~van der Zanden, Hedonic seat arrangement problems, Autonomous Agents and Multi-Agent Systems 39(2) (2025), 33, \url{https://doi.org/10.1007/s10458-025-09711-x}.
+
+\bibitem{DM} R.~C.~Devine, K.~G.~Milans, Tight paths in fully directed hypergraphs, preprint, arXiv:2601.00144v4, 2026.
+
+\bibitem{Ra30} F.~P.~Ramsey, On a problem of formal logic, Proceedings of the London Mathematical Society s2-30 (1930), 264--286, \url{https://doi.org/10.1112/plms/s2-30.1.264}.
+
+\bibitem{Wi23} A.~Wilczynski, Ordinal hedonic seat arrangement under restricted preference domains: swap stability and popularity, in: Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI), 2023, pp.~2906--2914, \url{https://doi.org/10.24963/ijcai.2023/324}.
+
+\end{thebibliography}}
+
+\end{document}
