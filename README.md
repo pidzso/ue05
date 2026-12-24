@@ -150,6 +150,7 @@ The rest of the paper is proved by hand. In particular the step from the compute
 - `data/row_split_K7_14.txt`: the list of the 70 row cases of K_7(14), each with its verdict and time, read by `row_split_coverage.py`.
 - `paper_tables_check.py`: the tables, matrices and figures of the paper. `explicit_orders_check.py`: the orders in the proof of Lemma 7.2 and in Theorem 10.1.
 - `lean`: the Lean files, see below.
+- `followup`: the follow-up paper with its own programs, data and Lean files, see "Follow-up paper" below.
 
 ## Lean formalization
 
@@ -159,6 +160,10 @@ The folder `lean` holds the Lean 4 formalization described in the paragraph "For
 
 Rankings, score matrices and counts are integers, and every search is a propositional formula or a finite enumeration. Floating point appears only in the two tree programs, where a linear program looks for scores. It decides nothing: `tree_search.py` rounds its result to integers and checks it with integers, scores by the inequalities and all assignments, and infeasibility by an integer combination of the inequalities; `tree_search_second.py` does the same with exact fractions. If a check failed, the program would stop with an error.
 
+## Follow-up paper
+
+The folder `followup` holds the paper "Neighbourhood stable seating on trees: friendship graphs, and real scores at bounded degree" (`followup/ue05-followup.tex`, `followup/ue05-followup.pdf`) and its supplementary material. It treats trees as seat graphs and cites the paper of this folder. Its programs, data and Lean files are separate from those above; `followup/README.md` lists them with their commands and expected outputs.
+
 ## License
 
-The programs and the Lean files are under the MIT license (`LICENSE`). The paper is not covered by it.
+The programs and the Lean files, those of the folder `followup` included, are under the MIT license (`LICENSE`). The two papers are not covered by it.

@@ -1,0 +1,1525 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\newcommand{\tw}{\mathrm{tw}}
+
+\title{Neighbourhood stable seating on trees:\\ friendship graphs, and real scores at bounded degree}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agents with additive preferences are seated on the vertices of a tree. A seating is neighbourhood stable if no two agents on adjacent seats both gain strictly by exchanging their seats. Aziz, Lisowski, Suzuki and Vollen asked which seat graphs, for example trees, always have such a seating if preferences form a directed friendship graph. We prove this for all trees with at most $25$ seats and for wide classes of trees of any size. One class consists of all trees in which at most one seat has four non-leaf neighbours and all others have at most three; here the agents on the leaves can be prescribed. Another class allows any number of seats of arbitrarily large degree, if they have enough leaves and no seat is adjacent to three of them. For arbitrary real scores we prove that every tree with maximum degree at most $D$ and at least $N(D)$ seats has a stable seating, where $N(D)$ is a tower of nine twos with $2^{15}D^6$ on top. The least possible bound is at least $D+2+\lfloor\sqrt D/17\rfloor$. For fixed $D$ and $n\ge N(D)$ agents a stable seating is found with $O(n)$ score queries, and at least $(n-1)/D$ are necessary.
+\end{abstract}
+
+\noindent\textbf{Keywords:} seat arrangement, neighbourhood stability, swap stability, trees, additive preferences, friendship graph, Ramsey's theorem.
+
+\noindent\textbf{MSC 2020:} 91B68 (primary); 05C05, 05D10, 91A43 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+Guests are to be seated at a table, or employees in an office, and each of them cares about who sits next to them. In a \emph{seat arrangement problem} there are $n$ agents and a graph with $n$ vertices, the \emph{seats}. Each agent gives a score to each other agent, and the utility of an agent is the sum of its scores for the agents on the adjacent seats. An assignment of the agents to the seats is \emph{neighbourhood stable} if there are no two agents on adjacent seats who would both strictly gain by exchanging their seats. This notion was introduced by Aziz, Lisowski, Suzuki and Vollen~\cite{ALSV}. They consider scores $0$ and $1$. Such scores form a directed graph on the agents, the \emph{friendship graph}: there is an arc from $x$ to $y$ if $x$ likes $y$. They proved that a neighbourhood stable assignment always exists if the seat graph is a cycle or a path, and they asked for further seat graphs with this property, ``such as seat graphs which are grids or trees''. This paper is about trees.
+
+An exchange of two agents changes the utility of other agents, too. So a sequence of improving exchanges need not end, and this already happens on trees with ten seats (Example~\ref{ex:cycle}). For negative scores there are small trees without any stable assignment, for example all stars. We prove existence in two different settings: for friendship graphs on many trees, and for arbitrary real scores on all large trees of bounded degree.
+
+\paragraph{Friendship graphs.} Let $T$ be a tree, let $I(T)$ be the tree of its seats that are not leaves, and let $J(T)$ be obtained from $I(T)$ by cutting back every path that ends in a leaf to one edge (see Section~\ref{sec:row1}). A vertex of $J(T)$ is \emph{wide} if it has degree at least four and at least two neighbours that are not leaves of $J(T)$. It is a \emph{cherry} if it has degree three and exactly two of its neighbours are leaves of $J(T)$.
+
+\begin{mainthm}\label{main:A}
+Suppose that $J(T)$ has at most one wide vertex, and that this vertex, if there is one, has degree four, or has exactly two neighbours that are not leaves of $J(T)$, one of them a cherry. Then every friendship graph has a neighbourhood stable assignment on $T$, and the agents on the leaves of $T$ can be prescribed.
+\end{mainthm}
+
+In particular this holds if at most one seat of $T$ has four neighbours that are not leaves and all other seats have at most three such neighbours.
+
+\begin{mainthm}\label{main:B}
+\begin{enumerate}
+\item[\textup{(a)}] Every friendship graph has a neighbourhood stable assignment on every tree with at most $25$ seats.
+\item[\textup{(b)}] On every tree with at most $18$ seats and on every tree of diameter at most five, the agents on the leaves can be prescribed.
+\end{enumerate}
+\end{mainthm}
+
+\begin{mainthm}\label{main:C}
+Let $S$ be the set of all seats of $T$ with at least four neighbours that are not leaves. Suppose that every $r\in S$ is adjacent to at least $\deg x-1$ leaves for every neighbour $x$ of $r$ that is not a leaf, and that no seat has three neighbours in $S$. Then every friendship graph has a neighbourhood stable assignment on $T$.
+\end{mainthm}
+
+For non-negative scores the first paper~\cite[Theorem~B and Proposition~9.2]{Pe26} treats trees in which at most one edge joins two seats that are not leaves, trees with at most $8$ seats, and trees whose edges are replaced by long paths. To our knowledge, apart from these and from Theorem~4 of Aziz et al.~\cite{ALSV}, the theorems above are the first existence results, for all friendship graphs, on classes of trees beyond paths. Theorem~4 of~\cite{ALSV} needs a seat graph with more leaves than a certain number that depends on the friendship graph. We use it as a tool. Theorems~\ref{thm:greedy} and~\ref{thm:critical} below give further classes.
+
+\paragraph{Real scores.} Let $\tw_0(x)=x$ and $\tw_{j+1}(x)=2^{\tw_j(x)}$.
+
+\begin{mainthm}\label{main:D}
+Let $D\ge2$ and $N(D)=\tw_9(2^{15}D^6)$. Every tree with maximum degree at most $D$ and $n\ge N(D)$ seats has a neighbourhood stable assignment for every profile of real scores. For every $D\ge2$ the statement becomes false if $N(D)$ is replaced by $D+1+\lfloor\sqrt D/17\rfloor$.
+\end{mainthm}
+
+\begin{mainthm}\label{main:E}
+For every fixed $D\ge2$ a stable assignment as in Theorem~\textup{\ref{main:D}} can be found with $O(n)$ queries to the scores and $O(n)$ additions, subtractions, comparisons and index operations. For $n\ge3$ every deterministic algorithm that returns a stable assignment whenever there is one asks, on every tree with $n$ seats and maximum degree $D$, at least $(n-1)/D$ queries for some profile.
+\end{mainthm}
+
+To our knowledge, Theorem~\ref{main:D} is the first guarantee for all large $n$ at bounded degree with every seat occupied, and the first explicit bound. For paths, that is $D=2$, the existence of a bound was proved in~\cite{Pe26}, where also all paths with at most $22$ seats are treated for non-negative scores. If the scores come from a fixed set of $q$ numbers, a tower of three twos is enough (Theorem~\ref{thm:values}).
+
+\paragraph{Earlier work.} Seat arrangement with exchanges of arbitrary pairs of agents was studied for additive preferences by Bodlaender et al.~\cite{BHJ25} and Berriaud, Constantinescu and Wattenhofer~\cite{BCW}, and for ordinal preferences by Wilczynski~\cite{Wi23}. For exchanges of arbitrary pairs Theorem~\ref{main:D} is false already for paths and non-negative scores: by~\cite[Theorem~9]{BCW} there are unstable instances for every $n\ge12$. So the restriction to adjacent seats is essential. Exchanges of adjacent agents were also studied in Schelling games, where agents have types and care about the fraction of neighbours of their own type. Bil\`o et al.~\cite[Theorem~2.6]{BBLM} proved that equilibria under such exchanges exist on all trees. Massand and Simon~\cite{MS} study a model with values for seats and for neighbours, and have an existence theorem for friendship graphs that are one directed cycle. Deligkas et al.~\cite[Theorem~11]{DEG} apply Ramsey's theorem to the places of a distance preservation game in which most places are empty. In our proof Ramsey's theorem is applied to the agents, and all seats are occupied.
+
+\paragraph{Idea of the proofs.} Theorem~\ref{main:A} is proved by a smallest counterexample. Fix the agents on the leaves, and consider a smallest non-empty set of agents that contains all friends of its members. In a smallest counterexample there are bounds, which depend only on the local shape of the tree, on how much such an agent can prefer a seat to the seat above it because of its friends on the leaves. With these bounds a count of the friends at each seat leaves a short list of cases. Theorems~\ref{main:B} and~\ref{main:C} combine Theorem~\ref{main:A} with greedy fillings, in which an agent on a seat with many children gets friends on these children first. Such an agent does not want to move down. The trees with at most $25$ seats are then checked by a computer enumeration.
+
+For Theorem~\ref{main:D} we cut the tree into pieces of bounded size. By Ramsey's theorem each piece can be filled with agents that are indistinguishable in all relevant comparisons, in increasing order away from the root of the piece. Then no edge inside the piece blocks. The main difficulty is the boundary of two pieces, where agents of two kinds meet and scores of both signs and of very different sizes occur. We find a transition as the maximum of a potential on labellings of the seats with two labels. The potential is linear in the numbers of edges of each kind, with a correction for isolated labels that decides ties. At the end a bounded number of agents without special properties is left. They are inserted into different pieces, near a leaf or on a long path of seats of degree two.
+
+\paragraph{What is computed.} Theorems~\ref{main:A}, \ref{main:C}, \ref{main:D} and~\ref{main:E} are proved by hand. Theorem~\ref{main:B} rests on Theorems~\ref{thm:row1} and~\ref{thm:critical}, which are proved by hand, and on a computer enumeration of trees that involves no friendship graphs. The part of Theorem~\ref{main:B}(b) on the diameter does not need a computer. Some complements in Section~\ref{sec:limits} are computed, and Section~\ref{sec:comp} describes all computations.
+
+\paragraph{Organization.} Section~\ref{sec:model} contains the model and two tools. Theorem~\ref{main:A} is proved in Section~\ref{sec:row1}, and Theorems~\ref{main:B} and~\ref{main:C} in Section~\ref{sec:greedy}. Section~\ref{sec:dyn} treats sequences of exchanges and bounds on the gains. Sections~\ref{sec:hom} to~\ref{sec:assembly} prove the first part of Theorem~\ref{main:D}. Section~\ref{sec:limits} contains the other part, Theorem~\ref{main:E} and complements for real scores. Section~\ref{sec:open} lists open questions. The two parts of the paper, Sections~\ref{sec:row1} to~\ref{sec:dyn} and Sections~\ref{sec:hom} to~\ref{sec:limits}, can be read independently.
+
+\section{The model and two tools}\label{sec:model}
+
+Let $T$ be a tree whose vertices are called \emph{seats}, and let $n$ be their number. There are $n$ \emph{agents}. Agent $x$ gives agent $y\ne x$ the \emph{score} $s_x(y)\in\mathbb R$, and the family of all scores is a \emph{profile}. An \emph{assignment} is a bijection between the seats and the agents. For a set $M$ of agents, or of seats that carry agents, $s_x(M)$ is the sum of the scores of $x$ for the agents of $M$ other than $x$. The set of seats adjacent to $v$ is $N(v)$. We write $M-v$ and $M+v$ for $M\setminus\{v\}$ and $M\cup\{v\}$.
+
+The utility of the agent on $v$ is its score sum over $N(v)$. Let $x$ sit on $u$ and $y$ on $v$, and let $uv$ be an edge. If $x$ and $y$ exchange seats, they stay adjacent. So the \emph{gain} of $x$ is $s_x(N(v)-u)-s_x(N(u)-v)$, and the gain of $y$ is $s_y(N(u)-v)-s_y(N(v)-u)$. The edge $uv$ \emph{blocks} if both gains are positive. We say that $x$ is \emph{content on $uv$} if its gain is at most $0$. One content end is enough for an edge not to block. An assignment without a blocking edge is (\emph{neighbourhood}) \emph{stable}~\cite[Definition~2]{ALSV}.
+
+A profile with scores in $\{0,1\}$ is a directed graph on the agents, the \emph{friendship graph}: $x$ \emph{likes} $y$, in symbols $x\to y$, if $s_x(y)=1$, and then $y$ is a \emph{friend} of $x$. The relation need not be symmetric. In this case $s_x(M)$ is the number of friends of $x$ in $M$.
+
+A \emph{leaf} is a seat of degree one, and the other seats are \emph{inner} seats. We assume $n\ge3$, since nothing can block for $n\le2$.
+
+\begin{lemma}\label{lem:leaf}
+If all scores are non-negative, an edge at a leaf never blocks.
+\end{lemma}
+
+\begin{proof}
+The agent that moves to the leaf keeps only the neighbour that it has already.
+\end{proof}
+
+Root $T$ at some seat. A \emph{friend-first filling} seats an arbitrary agent on the root and then processes the seats, parents before children: when $v$ is processed and $p$ is its agent, the children of $v$ get agents that have no seat yet, friends of $p$ as long as there are any. For non-negative scores in general, they get the agents without a seat with the highest scores for $p$. The filling is a proof of the following statement in the simplest case.
+
+\begin{proposition}\label{prop:outdeg}
+If every agent has at most one friend, a stable assignment exists on every tree.
+\end{proposition}
+
+\begin{proof}
+Take a friend-first filling. Let $p$ sit on $u$ and let $v$ be a child of $u$. If the only friend of $p$ has no seat when $u$ is processed, it is put on a child of $u$. In any case it is not on a child of $v$. So $s_p(N(v)-u)=0$, and $p$ is content on $uv$.
+\end{proof}
+
+Massand and Simon~\cite[Theorem~9]{MS} proved a related statement on every connected seat graph with a vertex of degree one, for friendship graphs that are one directed cycle.
+
+Two tools are used for friendship graphs. The first is due to Aziz, Lisowski, Suzuki and Vollen. They state it for more leaves than needed, and their proof gives the form below. We call a set of agents \emph{acyclic} if the friendship graph has no directed cycle inside it.
+
+\begin{lemma}[{\cite[Theorem~4]{ALSV}}]\label{lem:acyclic}
+Let $i(T)$ be the number of inner seats of $T$. If some acyclic set $A$ has at least $i(T)$ agents, then $T$ has a stable assignment.
+\end{lemma}
+
+\begin{proof}
+We may assume $|A|=i(T)$. Put the agents outside $A$ on the leaves, and order $A$ such that every agent likes only earlier members of $A$. Among all placements of $A$ on the inner seats take one for which the vector of the utilities of the agents of $A$, in this order, is lexicographically largest. An exchange of two agents of $A$ changes the utility of no agent of $A$ that comes before both, since such an agent likes neither of them. So the earlier of the two does not gain. The other edges are at leaves.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+Let $k\ge1$. A finite digraph with $m$ vertices in which every outdegree is at most $k-1$ has an acyclic set with at least $m/k$ vertices.
+\end{lemma}
+
+\begin{proof}
+We partition the vertices into $k$ acyclic sets by induction on $m$. Some vertex $v$ has indegree at most $k-1$. Partition the other vertices. One of the $k$ sets contains no vertex with an arc to $v$. Put $v$ into this set.
+\end{proof}
+
+\section{Friendship graphs with prescribed agents on the leaves}\label{sec:row1}
+
+\subsection{The statement}
+
+Let $I(T)$ be the \emph{inner tree} of $T$, that is $T$ without its leaves. The \emph{inner degree} of an inner seat is its degree in $I(T)$, the number of its neighbours that are not leaves of $T$. The \emph{reduced inner tree} $J(T)$ is obtained from $I(T)$ by deleting, as long as possible, a leaf whose neighbour has degree at most two in the current tree. So every path that ends in a leaf of $I(T)$ and has only inner vertices of degree two is cut back to one edge, and if $I(T)$ is a path, one vertex remains. (The order of the deletions changes the result only by an isomorphism.) In a forest, call a vertex \emph{wide} if its degree is at least four and at least two of its neighbours are not leaves, and call a vertex a \emph{cherry} if its degree is three and exactly two of its neighbours are leaves. Figure~\ref{fig:reduced} shows an example.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.8cm,every node/.style={circle,inner sep=1.5pt}]
+\begin{scope}
+\node[fill=black] (z) at (0,0) {}; \node[fill=black] (x) at (-1.4,0) {}; \node[fill=black] (p) at (1.4,0) {};
+\node[fill=black] (a1) at (-2.3,0.7) {}; \node[fill=black] (a2) at (-2.3,-0.7) {};
+\node[fill=black] (a3) at (-3.3,0.7) {};
+\node[fill=black] (b1) at (-0.5,1.1) {}; \node[fill=black] (b2) at (0.5,1.1) {}; \node[fill=black] (b3) at (0,-1.1) {};
+\node[fill=black] (b4) at (1,-1.1) {};
+\node[fill=black] (q) at (2.7,0) {}; \node[fill=black] (q1) at (3.6,0.7) {}; \node[fill=black] (q2) at (3.6,-0.7) {};
+\draw (z)--(x) (z)--(p) (x)--(a1) (x)--(a2) (a1)--(a3) (z)--(b1) (z)--(b2) (z)--(b3) (b3)--(b4) (p)--(q) (q)--(q1) (q)--(q2);
+\foreach \s/\t in {a3/{(-4.1,0.7)},a2/{(-3.1,-0.7)},b1/{(-0.9,1.8)},b2/{(0.9,1.8)},b4/{(1.8,-1.1)},q1/{(4.4,0.7)},q2/{(4.4,-0.7)},p/{(1.4,0.8)}}
+ {\node[draw=black] (l) at \t {}; \draw (\s)--(l);}
+\node at (-0.25,-0.3) {$v$}; \node at (0,-2) {$T$};
+\end{scope}
+\begin{scope}[shift={(9.2,0)}]
+\node[fill=black] (z) at (0,0) {}; \node[fill=black] (x) at (-1.4,0) {}; \node[fill=black] (p) at (1.4,0) {};
+\node[fill=black] (a1) at (-2.3,0.7) {}; \node[fill=black] (a2) at (-2.3,-0.7) {};
+\node[fill=black] (b1) at (-0.5,1.1) {}; \node[fill=black] (b2) at (0.5,1.1) {}; \node[fill=black] (b3) at (0,-1.1) {};
+\node[fill=black] (q) at (2.7,0) {}; \node[fill=black] (q1) at (3.6,0.7) {}; \node[fill=black] (q2) at (3.6,-0.7) {};
+\draw (z)--(x) (z)--(p) (x)--(a1) (x)--(a2) (z)--(b1) (z)--(b2) (z)--(b3) (p)--(q) (q)--(q1) (q)--(q2);
+\node at (-0.25,-0.3) {$v$}; \node at (0,-2) {$J(T)$};
+\end{scope}
+\end{tikzpicture}
+\caption{A tree $T$ with $21$ seats (inner seats black) and its reduced inner tree. The vertex $v$ is the only wide vertex of $J(T)$. It has degree five and two neighbours that are not leaves, one of them a cherry. So Theorem~\ref{thm:row1} applies.}\label{fig:reduced}
+\end{figure}
+
+\begin{theorem}\label{thm:row1}
+Suppose that $J(T)$ has at most one wide vertex, and that this vertex, if there is one,
+\begin{itemize}
+\item has degree four, or
+\item has exactly two neighbours that are not leaves of $J(T)$, one of them a cherry.
+\end{itemize}
+Then every friendship graph has a stable assignment on $T$ in which the agents on the leaves of $T$ are prescribed in an arbitrary way.
+\end{theorem}
+
+A wide vertex of $J(T)$ has inner degree at least four, and two of its neighbours have inner degree at least two. So the theorem covers all trees in which at most one vertex has inner degree four and all others have inner degree at most three, and all trees in which every vertex of inner degree at least four has at most one neighbour of inner degree at least two.
+
+\begin{corollary}\label{cor:18}
+Every friendship graph has a stable assignment, with prescribed agents on the leaves, on every tree of diameter at most five and on every tree with at most $18$ seats.
+\end{corollary}
+
+\begin{proof}
+If the diameter of $T$ is at most five, the diameter of $I(T)$ is at most three. So $I(T)$ is a star or consists of two adjacent centres and leaves, and it has no wide vertex. That every tree with at most $18$ seats satisfies the hypothesis of Theorem~\ref{thm:row1} is the result of a computer enumeration, described in Section~\ref{sec:comp}. With $19$ seats exactly one tree does not satisfy it: a seat with five neighbours, three of which are adjacent to one leaf each, while each of the other two has one further neighbour, and this one has two further neighbours with one leaf each.
+\end{proof}
+
+The rest of this section proves Theorem~\ref{thm:row1}.
+
+\subsection{Seats with bonuses}\label{sec:bonus}
+
+By Lemma~\ref{lem:leaf} only edges of $I(T)$ can block. If the agents on the leaves are fixed, the other agents play on $I(T)$, and the friends on the adjacent leaves become a bonus of the seat. This leads to the following model. Let $J$ be a finite forest, $R$ a set of $|J|$ agents with scores $s_a(b)$, and let every seat $v$ and agent $a$ have a \emph{bonus} $e_v(a)$. An assignment is a bijection between the seats of $J$ and $R$. The utility of $a$ on $v$ is $e_v(a)+s_a(N(v))$, and gains and blocking edges are defined as before. Every edge of $J$ counts, those at leaves of $J$ included. A similar model with values for seats is studied in~\cite{MS}.
+
+We consider two classes of data: scores in $[0,1]$ with real bonuses, and scores in $\{0,1\}$ with integer bonuses. We call $J$ \emph{good} for one of these classes if for all data of the class there is an assignment in which no edge has two positive gains with sum greater than $1$. For the second class gains are integers, so this means that no edge blocks.
+
+\begin{lemma}\label{lem:star}
+Every star, including the graphs with one vertex and with one edge, is good for both classes.
+\end{lemma}
+
+\begin{proof}
+Let $u$ be the centre, $v_1,\dots,v_k$ the leaves, $t_i(a)=e_{v_i}(a)-e_u(a)$, and $S_a=s_a(R)$. Among all assignments take one with the largest value of $F=\sum_i(t_i(a_i)-S_{a_i})$, where $a_i$ sits on $v_i$. Exchange $p$ on $v_i$ with $q$ on $u$. The gains are $g_p=S_p-s_p(q)-t_i(p)$ and $g_q=t_i(q)-S_q+s_q(p)$, and $F$ changes by $t_i(q)-S_q-t_i(p)+S_p=g_p+g_q+s_p(q)-s_q(p)\ge g_p+g_q-1$. As $F$ is maximal, $g_p+g_q\le1$.
+\end{proof}
+
+\begin{lemma}\label{lem:pendant}
+Let $v$ be a leaf of the forest $J$ whose neighbour $u$ has degree at most two. If $J-v$ is good for one of the two classes, then so is $J$.
+\end{lemma}
+
+\begin{proof}
+Let $t(a)=e_v(a)-e_u(a)$. Put an agent $a$ with maximal $t(a)$ on $v$. For the other agents, add $s_b(a)$ to the bonus $e_u(b)$, and take an assignment on $J-v$ as in the definition. The gains on the edges of $J-v$ are the same in $J$. Let $q$ be the agent on $u$ and let $M$ be the set of agents on $N(u)-v$, so $|M|\le1$. The gains on $uv$ are $s_a(M)-t(a)$ and $t(q)-s_q(M)$, and their sum is at most $s_a(M)\le1$.
+\end{proof}
+
+Theorem~\ref{thm:row1} follows if $J(T)$ is good for the second class, by Lemma~\ref{lem:pendant}. From here on we consider only the second class. Let $\mathcal W$ be the class of all forests in which every component has at most one wide vertex, and this vertex is as in Theorem~\ref{thm:row1}. A forest is \emph{reduced} if every leaf has a neighbour of degree at least three. Deleting, as long as possible, leaves whose neighbours have degree at most two turns any forest into a reduced one.
+
+\begin{lemma}\label{lem:closure}
+Let $J\in\mathcal W$, delete some seats, possibly none, and reduce the result. The forest $J'$ that remains is in $\mathcal W$.
+\end{lemma}
+
+\begin{proof}
+$J'$ is an induced subgraph of $J$. If $v$ is wide in $J'$, then its degree in $J$ is at least four, and its neighbours that are not leaves in $J'$ are not leaves in $J$. So $v$ is wide in $J$, and every component of $J'$ has at most one wide vertex. If $v$ has degree four in $J$, it has degree four in $J'$. Otherwise $v$ has in $J$ exactly two neighbours that are not leaves, one of them a cherry $x$, and both are not leaves in $J'$. If $x$ had degree two in $J'$, its other neighbour would be a leaf, and $J'$ would not be reduced. So $x$ is a cherry of $J'$.
+\end{proof}
+
+\subsection{A smallest counterexample}
+
+Suppose that some forest in $\mathcal W$ is not good, and let $J$ be such a forest with the smallest number $n$ of seats. By Lemmas~\ref{lem:pendant} and~\ref{lem:closure},
+\begin{itemize}
+\item[(H)] every forest obtained from $J$ by deleting at least one seat is good;
+\item[(E)] $J$ is reduced: every leaf has a neighbour of degree at least three.
+\end{itemize}
+$J$ is connected, because otherwise we could divide $R$ among the components and use (H) for each. Fix data for which every assignment has a blocking edge. By Lemma~\ref{lem:star}, $J$ is not a star.
+
+We say that $a$ on $v$ \emph{wants} the adjacent seat $w$ if $a$ gains by the exchange along $vw$. A \emph{placement} puts some agents on a non-empty set $U$ of seats, one on each. A \emph{completion} is an assignment that extends it. The placement is \emph{closed} if in no completion an edge with an end in $U$ blocks.
+
+\begin{itemize}
+\item[(C)] There is no closed placement.
+\end{itemize}
+Otherwise add to the bonuses the friends on adjacent seats of $U$ and use (H) for $J-U$. The result is an assignment without a blocking edge.
+
+Let $F(a)$ be the set of friends of $a$ and $m_a=|F(a)|$. Whenever $J$ is rooted, let $C_v$ be the set of children of $v$, let $T_v$ be the subtree of the seats at and below $v$, and put $d_v=\deg v-1$. If $w$ is the parent of $v$, then $d_v=|C_v|$, and $d_w=|N(w)-v|$. We also root $J$ at an edge $cc'$. Then $c$ and $c'$ are the parents of each other, and the parent of every other seat is its neighbour towards $cc'$. For a seat $v$ with parent $w$ let $t_v(a)=e_v(a)-e_w(a)$. Then
+\begin{equation}\label{eq:want}
+\begin{aligned}
+a\text{ on }w\text{ wants the child }v&\iff t_v(a)+s_a(C_v)>s_a(N(w)-v),\\
+a\text{ on }v\text{ wants its parent }w&\iff t_v(a)<s_a(N(w)-v)-s_a(C_v).
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{lem:sym}
+Let $S$ be a non-empty set of agents with $F(q)\subseteq S$ for all $q\in S$. Then friendship is not symmetric inside $S$.
+\end{lemma}
+
+\begin{proof}
+Suppose that it is symmetric. Among all placements of all agents of $S$, take one with the largest value of $\Phi$, the sum of the bonuses of the agents of $S$ on their seats plus the number of adjacent pairs of friends in $S$. Let $b\in S$ sit on $v$ and let $vw$ be an edge. If $w$ is not used by $S$, moving $b$ to $w$ changes $\Phi$ by the gain of $b$, whichever agent outside $S$ sits on $w$. So the gain is not positive. If $c\in S$ is on $w$, the exchange changes $\Phi$ by the sum of the two gains, because $b$ and $c$ stay adjacent. So not both gains are positive. The placement is closed, a contradiction to (C).
+\end{proof}
+
+\begin{lemma}\label{lem:two}
+$m_b\ge2$ for every agent $b$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $m_b\le1$, and let $M$ be the set of the seats $v$ with the largest value $e_v(b)$. If $b$ sits on $v\in M$, it wants an adjacent seat $w$ only if $w\in M$ and a friend of $b$ is on $N(w)-v$. Then $w$ is in the set $M'$ of the seats of $M$ that are not leaves of $J$. Put $b$ on a seat $v\in M'$ with at most one neighbour in $M'$, or on any $v\in M$ if $M'$ is empty. If $v$ has no neighbour in $M'$, this placement is closed. Otherwise let $w$ be this neighbour, and let $X$ be the component of $J-vw$ that contains $v$. As $v$ is not a leaf, $X$ has further seats. Fill them by (H), with the friendships with $b$ as additional bonuses, from a set of agents that contains all friends of $b$. Then $b$ does not want $w$, and the placement is closed, a contradiction to (C).
+\end{proof}
+
+A set $S$ of agents is \emph{closed under friendship} if $F(q)\subseteq S$ for all $q\in S$. Fix a non-empty set $K$ that is closed under friendship and minimal under inclusion.
+
+\begin{lemma}\label{lem:K}
+\begin{itemize}
+\item[\textup{(a)}] For every $b\in K$ there is $q\in F(b)$ with $F(q)\not\subseteq F(b)$: either $q\to b$, or $q$ has a friend outside $F(b)+b$.
+\item[\textup{(b)}] Every $a\in K$ is liked by some $h\in K$.
+\item[\textup{(c)}] Friendship is not symmetric inside $K$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) Otherwise $F(b)$ is non-empty, closed under friendship, contained in $K$, and does not contain $b$. (b) Otherwise $K-a$ is closed under friendship, and it is not empty by Lemma~\ref{lem:two}. (c) is Lemma~\ref{lem:sym}.
+\end{proof}
+
+\subsection{Bounds for one step, and fillings}\label{sec:bounds}
+
+Suppose that $J$ is rooted. We distinguish the seats $x$ with a parent by the following types. By (E) a seat with exactly one child has a child that is not a leaf.
+\begin{itemize}
+\item \emph{Leaf}: $d_x=0$. \emph{Path seat}: $d_x=1$.
+\item \emph{$k$-star}, $k\ge2$: $x$ has $k$ children, all leaves. A $2$-star is a cherry.
+\item \emph{$L$-seat}: $d_x=2$, and exactly one child is a leaf. \emph{$N$-seat}: $d_x=2$, and no child is a leaf.
+\end{itemize}
+Table~\ref{tab:bounds} assigns to each type a number $\lambda(x)$, the \emph{cost}, and a bound on $t_x(b)$ that depends on $m=m_b$ and on $D=d_w$, where $w$ is the parent of $x$. Note that $\lambda(x)\le|T_x|$ and $\lambda(x)\le d_x+1$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lll@{}}
+\hline
+type of $x$ & cost $\lambda(x)$ & bound $W$: $t_x(b)\le$\\
+\hline
+leaf & $1$ & $\min(m,D)-1$\\
+path seat & $1$ & $\max(-1,\ \min(m-1,D)-2)$\\
+$k$-star, $\mu=\min(m,k)$ & $k+1$ & $\min(m-\mu,D)-\mu-1$\\
+$L$-seat & $2$ & $\max(-2,\ \min(m-2,D)-3)$\\
+$N$-seat & $1$ & $\max(-2,\ \min(m-2,D)-3)$\\
+\hline
+\end{tabular}
+\caption{Types of seats with a parent $w$, $D=d_w$, $m=m_b$.}\label{tab:bounds}
+\end{table}
+
+For a seat $x$ that is not a leaf put $\mu=\min(m,d_x)$. All bounds for such seats have the common form in the first line of
+\begin{equation}\label{eq:common}
+\begin{aligned}
+t_x(b)&\le\max(-\mu,\ \min(m-\mu,D)-\mu-1),\\
+t_x(b)+s_b(C_x)&\le\max\bigl(0,\ \min(m-\mu,D)-1-(\mu-s_b(C_x))\bigr),
+\end{aligned}
+\end{equation}
+and the second line follows, because $s_b(C_x)\le\mu$.
+
+An agent on a seat $w$ is \emph{calm} if it wants no child of $w$ in any completion.
+
+\begin{lemma}\label{lem:calm}
+Let $g$ sit on $w$, let $x$ be a child of $w$, and suppose that the bound $W$ holds for $x$ and $g$. Let $D=d_w$. Then $g$ does not want $x$ in each of the following cases.
+\begin{itemize}
+\item[\textup{(K1)}] $D=1$.
+\item[\textup{(K2)}] $D=2$ and some friend of $g$ is on $N(w)-x$.
+\item[\textup{(K3)}] $D=2$, $x$ is not a leaf, and at most $d_x-1$ friends of $g$ are on $C_x$.
+\item[\textup{(K4)}] $D=2$, $x$ is not a leaf, and $m_g\le d_x+1$.
+\item[\textup{(S)}] $w$ is a $k$-star, and at least $\min(m_g,k)$ friends of $g$ are on $N(w)$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Let $m=m_g$ and $s=s_g(C_x)$. By \eqref{eq:want} we need $t_x(g)+s\le s_g(N(w)-x)$. If $x$ is a leaf, the left side is at most $D-1$, which gives (K1) and (K2). If $x$ is not a leaf, we use the second line of \eqref{eq:common}. The left side is at most $0$ for $D=1$ and at most $1$ for $D=2$, which gives (K1) and (K2). For $D=2$ it is at most $0$ if $m\le d_x+1$, since then $m-\mu\le1$, and also if $m>d_x+1$ and $s\le d_x-1$, since then $\mu-s\ge1$. This gives (K3) and (K4). In (S) $x$ is a leaf, $t_x(g)\le\min(m,k)-1$, and at least $\min(m,k)-1$ friends of $g$ are on $N(w)-x$.
+\end{proof}
+
+\begin{lemma}\label{lem:M}
+Let $d_x=2$, let $z$ be a child of $x$ that is a leaf, let $q$ sit on $x$ and $a$ on $z$. If $a$ does not like the agent on the parent of $x$ and $t_z(a)\ge t_z(q)$, then $xz$ does not block.
+\end{lemma}
+
+\begin{proof}
+If $q$ wants $z$, then $t_z(q)\ge1$. If $a$ wants $x$, it has at least $t_z(a)+1\ge2$ friends on $N(x)-z$. This set has two seats, one of them the parent of $x$, a contradiction.
+\end{proof}
+
+A \emph{filling} of $T_x$ from a set $Q$ of agents puts agents of $Q$ on all seats of $T_x$. It is \emph{fine under $p$} if no edge inside $T_x$ blocks when $p$ sits on the parent of $x$. If $|Q|=|T_x|$, $p\notin Q$ and $T_x\ne J$, then (H) gives a filling with $Q$ that is fine under $p$. We say that $T_x$ is \emph{filled by} (H). If $q$ sits on $x$ and is calm, and for every child $y$ of $x$ the filling of $T_y$ is fine under $q$, then the filling of $T_x$ is fine under every agent.
+
+\begin{proposition}\label{prop:W}
+Let $c$ be a seat with a parent such that $|T_c|\le n-3$ and every seat $v$ of $T_c$ with $d_v\ge3$ is a star. Then the following holds for all seats $x$ of $T_c$.
+\begin{itemize}
+\item[$W(x)$] The bound of Table~\ref{tab:bounds} holds for $x$ and every $b\in K$.
+\item[$C(x)$] Let $p\in K$, and let $Q$ be a set of agents without $p$ that contains at least $\lambda(x)$ friends of $p$. If $x$ is not a star, let $|Q|\ge|T_x|+3$. Then $T_x$ has a filling from $Q$ that is fine under $p$, with a friend of $p$ on $x$.
+\item[$D(x)$] Let $x$ be an $N$-seat, $p\in K\cap Q$ and $|Q|\ge|T_x|+3$. Then $T_x$ has a filling from $Q$ with $p$ on $x$ in which $p$ is calm and which is fine under every agent.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+We use induction on the height of $x$. For the same $x$ we prove $D(x)$ first, then $C(x)$, then $W(x)$. All agents for which bounds are used are in $K$, because $K$ is closed under friendship.
+
+\emph{$D(x)$.} Let $y_1,y_2$ be the children of $x$, $\lambda_i=\lambda(y_i)$ and $d_i=d_{y_i}\ge1$. Let $k$ be the number of friends of $p$ in $Q$. If $k\ge\lambda_1+\lambda_2$, set $\lambda_2$ friends of $p$ aside and use $C(y_1)$ for $p$ and the rest of $Q-p$, which has at least $|T_x|+2-\lambda_2\ge|T_{y_1}|+3$ agents. Then use $C(y_2)$ for $p$ and all unused agents of $Q-p$; there are at least $|T_{y_2}|+3$. So $p$ has friends on $y_1$ and $y_2$ and is calm by (K2). If $k\le\lambda_1+\lambda_2-1\le d_1+d_2+1$, then $Q-p$ contains at least $|T_x|+2-k\ge|T_{y_1}|+|T_{y_2}|-(d_1-1)-(d_2-1)$ agents that $p$ does not like. So there are disjoint sets $Q_1,Q_2\subseteq Q-p$ with $|Q_i|=|T_{y_i}|$ such that $Q_i$ contains at most $d_i-1$ friends of $p$. Fill $T_{y_i}$ with $Q_i$ by (H). Then $p$ is calm by (K3).
+
+\emph{$C(x)$.} If $x$ is a $k$-star, fill $T_x$ by (H) with $k+1$ friends of $p$. If $x$ is a leaf or a path seat, put a friend of $p$ in $Q$ on $x$, and fill the seats below by (H). If $x$ is a path seat, this friend is calm by (K1). If $x$ is an $N$-seat, use $D(x)$ for a friend of $p$ in $Q$.
+
+Let $x$ be an $L$-seat with the leaf $z$ and the other child $y$. If a friend $q\in Q$ of $p$ likes $p$, put it on $x$, where it is calm by (K2), and fill the subtrees of $y$ and $z$ by (H). Otherwise let $q_1,q_2\in Q$ be friends of $p$. Suppose that one of them, say $q$, has at least $\lambda(y)+1$ friends in $Q$. Put $q$ on $x$ and one of these friends, $r$, on $z$, and use $C(y)$ for $q$ and $Q-\{q,r\}$, which has at least $|T_x|+1=|T_y|+3$ agents. Then $q$ is calm by (K2). If both have at most $\lambda(y)$ friends in $Q$, name them such that $t_z(q_2)\ge t_z(q_1)$, and put $q_1$ on $x$ and $q_2$ on $z$. The edge $xz$ does not block by Lemma~\ref{lem:M}. At least $|Q|-2-\lambda(y)\ge|T_y|+3-\lambda(y)\ge|T_y|-(d_y-1)$ agents of $Q-\{q_1,q_2\}$ are not friends of $q_1$. So we can fill $T_y$ by (H) with a set that contains at most $d_y-1$ friends of $q_1$, and $q_1$ does not want $y$ by (K3).
+
+\emph{$W(x)$.} We write $v$ for $x$ and $w$ for its parent. Let $b\in K$, $m=m_b$. We put $b$ on $v$ and construct a filling of $T_v$ in which $b$ is calm and the fillings of the subtrees of the children are fine under $b$. Let $f$ be the number of friends of $b$ on $C_v$, and $o$ the number of friends of $b$ outside $T_v$. No edge inside $T_v$ blocks in any completion. So (C) implies that $b$ wants $w$ in some completion, and by \eqref{eq:want}
+\begin{equation}\label{eq:five}
+t_v(b)\le\min(o,D)-f-1.
+\end{equation}
+The set $R-b$ has at least $|T_v|+2$ agents.
+
+\emph{Leaf}: $f=0$ and $o=m$.
+
+\emph{$k$-star}: put $\mu=\min(m,k)$ friends of $b$ on the leaves, and any other agents on the remaining leaves. Then $b$ is calm by (S), $f=\mu$ and $o=m-\mu$.
+
+\emph{Path seat} with child $x$: $b$ is calm by (K1). If $m\ge\lambda(x)$, use $C(x)$ for $b$ and $R-b$; then $f=1$ and $o\le m-1$. If $m<\lambda(x)\le|T_x|$, fill $T_x$ by (H) with a set that contains $F(b)$; then $o=0$ and $t_v(b)\le-1$.
+
+\emph{$L$-seats and $N$-seats}: it is enough to reach $f=2$, or $f=1$ and $o=0$, because then \eqref{eq:five} gives $t_v(b)\le\min(m-2,D)-3$ or $t_v(b)\le-2$.
+
+Let $v$ be an $L$-seat with leaf $z$ and other child $y$.
+\begin{itemize}
+\item[(i)] $y$ is not a star and $m\ge\lambda(y)+1$. Put a friend $r$ of $b$ on $z$ and use $C(y)$ for $b$ and $R-\{b,r\}$, which has at least $|T_v|+1=|T_y|+3$ agents. Then $f=2$, and $b$ is calm by (K2).
+\item[(ii)] $y$ is a star, or $m\le\lambda(y)$. If $y$ is not a star, then $\lambda(y)=m=2$, and $y$ is an $L$-seat; use $C(y)$ for $b$ and $R-b$. If $y$ is a star, put some $q\in F(b)$ on $y$, as many friends of $q$ other than $b$ as possible on its leaves, and other agents on the remaining leaves. Then $q$ is calm by (S). In both cases a friend of $b$ is on $y$. If a friend of $b$ is unused, put it on $z$. Then $f=2$, and $b$ is calm by (K2). Otherwise put any agent on $z$. Then $f=1$, $o=0$ and $m\le d_y+1$, and $b$ does not want $z$ by (K2) nor $y$ by (K4).
+\end{itemize}
+
+Let $v$ be an $N$-seat with children $y_1,y_2$ and $\lambda_i=\lambda(y_i)$, $\lambda_1\le\lambda_2$.
+\begin{itemize}
+\item[(iii)] $m\ge\lambda_1+\lambda_2$. The first case of the proof of $D(x)$, with $Q=R$, gives $f=2$.
+\item[(iv)] $m\le\lambda_1+\lambda_2-1$. We first fill $T_{y_1}$ such that the filling is fine under $b$, a friend of $b$ is on $y_1$, and at most $d_{y_1}-1$ friends of $b$ are on $C_{y_1}$. If $\lambda_1\le2$, choose $A\subseteq F(b)$ with $|A|=\lambda_1$ and use $C(y_1)$ for $b$ and $R-b-(F(b)\setminus A)$. This set has at least $|T_{y_1}|+|T_{y_2}|+3-(m-\lambda_1)\ge|T_{y_1}|+3$ agents, because $m-\lambda_1\le\lambda_2-1<|T_{y_2}|$, and at most $\lambda_1-1\le d_{y_1}-1$ friends of $b$ are on $C_{y_1}$. If $\lambda_1\ge3$, then $y_1$ is a $j$-star and $y_2$ a $k$-star with $j\le k$, and $m\le j+k+1$. As $n\ge|T_v|+3=j+k+6$, at least four agents other than $b$ are not friends of $b$. So we can use Lemma~\ref{lem:step} below for $y_1$, with $A=\emptyset$ and an agent $q$ from Lemma~\ref{lem:K}(a).
+
+Now fill $T_{y_2}$ by (H). If at least $|T_{y_2}|$ friends of $b$ are unused, take friends of $b$. Then $f=2$, and $b$ is calm by (K2). Otherwise take a set of unused agents that contains all unused friends of $b$. Then $f\ge1$ and $o=0$, and $b$ does not want $y_2$ by (K2), nor $y_1$ by (K3).\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}\label{lem:step}
+Let $b\in K$ sit on the parent of a $k$-star $y$ to which $W$ applies, and let at least two agents other than $b$ be no friends of $b$. Suppose that $q\in F(b)$ satisfies $F(q)\not\subseteq F(b)$, and let $A$ be a set of agents that must not be used, such that $q\notin A\subseteq F(b)$ and $|F(q)\setminus(A+b)|\ge\min(m_q,k)-1$, and $|F(q)\setminus A|\ge\min(m_q,k)$ if $q\not\to b$. Suppose also that at least $k$ agents other than $b$ and $q$ are not in $A$. Then we can put $q$ on $y$ and agents outside $A$ on the leaves of $y$ such that $q$ is calm and some leaf carries an agent that is not a friend of $b$.
+\end{lemma}
+
+\begin{proof}
+If $q\to b$, put $\min(m_q,k)-1$ friends of $q$ outside $A+b$ on leaves. At least one leaf is left. If no agent on the leaves is a non-friend of $b$, put one on this leaf, and fill the others arbitrarily. If $q\not\to b$, then $q$ has a friend outside $F(b)+b$. Put it on a leaf, together with further friends of $q$ outside $A$ up to the number $\min(m_q,k)$, and fill the other leaves arbitrarily. In both cases $q$ is calm by (S).
+\end{proof}
+
+\subsection{Forests without a wide vertex}
+
+Suppose that $J$ has no wide vertex. As $J$ is connected and not a star, it has an edge $cc'$ between two seats that are not leaves. Root $J$ at this edge. In each of $T_c$ and $T_{c'}$ there is a deepest leaf, and by (E) its parent has degree at least three. So both subtrees have at least three seats, and $|T_c|,|T_{c'}|\le n-3$. A seat $v$ with $d_v\ge3$ has a parent that is not a leaf, and it is not wide. So its children are leaves, and it is a star. Proposition~\ref{prop:W} applies to $c$ and $c'$. Let $b\in K$, $m=m_b$, $d=d_c$, $d'=d_{c'}$, $\mu=\min(m,d)$ and $\mu'=\min(m,d')$. By \eqref{eq:common}, $t_c(b)\le\max(-\mu,\mu'-\mu-1)$ and $t_{c'}(b)\le\max(-\mu',\mu-\mu'-1)$. Each of the four sums of one term from each maximum is negative. But $t_c(b)+t_{c'}(b)=0$, a contradiction.
+
+So $J$ has exactly one wide vertex.
+
+\subsection{A wide vertex with a cherry}\label{sec:cherry}
+
+Suppose that the wide vertex $v$ has exactly two neighbours that are not leaves, a cherry $x$ and a seat $p$. Let $y_1,\dots,y_j$ be the leaves at $v$, $j\ge2$, and let $z_1,z_2$ be the leaves at $x$. Root $J$ at the edge $vp$. As before $|T_p|\ge3$, and $|T_v|=j+4$. Every seat $u$ of $T_p$ with $d_u\ge3$ is a star, since it is not wide. So Proposition~\ref{prop:W} applies to $p$. (Its proof uses the rest of the tree only through $D=d_v$ and $|T_p|\le n-3$.) It also applies to $x$ and to the leaves $y_i$. With $d_v=j+1$ we get for $b\in K$ and $m=m_b$
+\begin{equation}\label{eq:cher}
+t_{y_i}(b)\le\min(m,j+1)-1,\qquad t_x(b)+s_b(C_x)\le\max(0,\min(m-2,j+1)-1)\le\min(m,j).
+\end{equation}
+
+Call $b\in K$ \emph{strong} if $m_b\le j$, or if there are a friend $q$ of $b$, two agents $c_1,c_2$ and $j$ friends $r_1,\dots,r_j$ of $b$, all different and different from $b$, such that $q\to b$ or $c_1,c_2\in F(q)$.
+
+\emph{No agent of $K$ is strong.} Let $b\in K$ be strong and put $\mu=\min(m,d_p)$, $\nu=\min(m,j+1)$. We show that
+\begin{equation}\label{eq:strong}
+t_v(b)\le\mu-\nu-1.
+\end{equation}
+Put $b$ on $v$ and $\min(m,j)$ friends of $b$ on seats $y_i$. If $m\le j$, put other agents on the other seats $y_i$, and fill $T_x$ by (H). If $m\ge j+1$, let these friends be $r_1,\dots,r_j$, and put $q$ on $x$ and $c_1,c_2$ on $z_1,z_2$. Then $q$ is calm by (K2). In both cases $\nu$ friends of $b$ are on $C_v$, at least $\nu-1$ of them on $N(v)-y_i$ for each $i$, and at least $\min(m,j)$ on $N(v)-x$. So $b$ is calm by \eqref{eq:cher}. By (C) it wants $p$ in some completion. This gives $t_v(b)\le\min(m-\nu,d_p)-\nu-1\le\mu-\nu-1$. By \eqref{eq:common}, $t_p(b)\le\max(-\mu,\nu-\mu-1)$. So $t_v(b)+t_p(b)<0$, but the sum is $0$.
+
+\emph{Conclusion.} Let $b\in K$ have the smallest $m_b=:m$ in $K$. As $b$ is not strong, $m\ge j+1\ge3$. An agent $a\in K$ with a friend $q\to a$ would be strong: as $m_a\ge j+1$, it has $j$ further friends, and two further agents exist, because $n\ge|T_v|+|T_p|\ge j+7$. So no agent of $K$ is liked by one of its friends. Let $q\in F(b)$ and $F=F(b)-q$, $|F|=m-1\ge j$. If $q$ had two friends outside $F$, these and $j$ agents of $F$ would show that $b$ is strong. So at least $m_q-1\ge|F|$ friends of $q$ are in $F$, that is, $F\subseteq F(q)$. This holds for every $q\in F(b)$. So any two friends of $b$ like each other, a contradiction.
+
+\subsection{A wide vertex of degree four: preparations}
+
+It remains the case that the wide vertex $z$ has degree four. Let $x_1,\dots,x_4$ be its neighbours, at least two of them not leaves. Root $J$ at $z$, and write $T_i$ for $T_{x_i}$ and $\lambda_i$ for $\lambda(x_i)$. We have $n=1+\sum|T_i|$. Every other vertex of degree at least four has a parent that is not a leaf and is not wide, so it is a star. Moreover $|T_i|\le n-4$. So Proposition~\ref{prop:W} applies to all $x_i$, with $D=d_z=3$. By (E), $|T_i|$ is at least $4$ for a path seat, $5$ for an $L$-seat and $7$ for an $N$-seat, and it is $k+1\ge3$ for a $k$-star.
+
+Let $b\in K$ sit on $z$, let $m=m_b$, let $f_i$ be the number of friends of $b$ on $N(z)-x_i$, and $s_i$ the number of its friends on $C_{x_i}$. Then $b$ does not want $x_i$ if and only if $t_{x_i}(b)+s_i\le f_i$. By Table~\ref{tab:bounds} with $D=3$ we have $t_{x_i}(b)+s_i\le2$ in all cases, and Table~\ref{tab:sat} lists sufficient conditions. If one of them holds in every completion, we call $x_i$ \emph{satisfied}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lll@{}}
+\hline
+$f_i$ & type of $x_i$ & condition\\
+\hline
+$\ge2$ & any & none\\
+$1$ & leaf & $t_{x_i}(b)\le1$\\
+$1$ & path seat & $m\le3$ or $s_i=0$\\
+$1$ & $L$-seat, $N$-seat & $m\le4$ or $s_i\le1$\\
+$1$ & $k$-star & $m\le k+2$ or $s_i\le k-1$\\
+$0$ & $k$-star & $m\le k+1$, or $s_i\le k-2$, or $m=k+2$ and $s_i\le k-1$\\
+\hline
+\end{tabular}
+\caption{Sufficient conditions for $b$ on $z$ not to want $x_i$.}\label{tab:sat}
+\end{table}
+
+All entries for seats that are not leaves follow from the second line of \eqref{eq:common} with $D=3$. The conditions stay valid if $f_i$ is larger than stated.
+
+A placement with $b$ on $z$, in which some of the $T_i$ are filled completely and fine under $b$ and the others are empty, is closed if all four $x_i$ are satisfied. For a leaf $x_i$ it is also enough that the agent on it does not want $z$ in any completion. In particular:
+\begin{itemize}
+\item[(F)] If three friends of $b$ are on $N(z)$, all $x_i$ are satisfied.
+\end{itemize}
+
+\emph{$m_b\ge3$ for all $b\in K$.} Suppose $m_b=2$, and let $x_i$ be not a leaf. If $x_i$ is not a star, use $C(x_i)$ for $b$ and $R-b$, which is possible since $\lambda_i\le2$. If $x_i$ is a star, put a friend $q$ of $b$ on it and friends of $q$ on its leaves such that $q$ is calm by (S). For $m=2$ we have $t_{x_i}(b)+s_i\le0$, and all other seats are satisfied by Table~\ref{tab:sat}, since $t_{x_l}(b)\le1$ for a leaf $x_l$. So the placement is closed, a contradiction.
+
+\begin{lemma}\label{lem:cost}
+Let $b\in K$ and let $\{i,j,k,l\}=\{1,2,3,4\}$.
+\begin{itemize}
+\item[\textup{(a)}] $m_b<|T_i|+|T_j|+|T_k|$. So at least four agents other than $b$ are no friends of $b$.
+\item[\textup{(b)}] If $x_i$ is a leaf and the other three are not, then $m_b\le\lambda_j+\lambda_k$.
+\item[\textup{(c)}] If $x_i,x_j$ are leaves and the other two are not, then $m_b\le1+\lambda_k$.
+\item[\textup{(d)}] If no $x_i$ is a star and at most one is a leaf, then at least two of the $x_i$ are $L$-seats.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+We show that otherwise there is a closed placement with $b$ on $z$ and friends of $b$ on three of the $x_i$, by (F).
+
+(a) If $m_b\ge|T_i|+|T_j|+|T_k|$, fill the three subtrees by (H) with friends of $b$. The second statement follows because the number of the agents in question is $n-1-m_b\ge\max_i|T_i|+1$, and some $x_i$ is not a leaf.
+
+(b), (c), (d) Suppose that $m_b$ is at least the sum of the costs of the three seats. We fill first the leaves and the stars, with friends of $b$ only, and then the other seats by $C(\cdot)$ for $b$. For each seat still to come, as many friends as its cost are set aside. It remains to check that at least $|T_i|+3$ agents are available when $C(x_i)$ is used. In (b), if $x_j$ and $x_k$ are not stars, $|T_j|+|T_k|+|T_l|-\lambda_k\ge|T_j|+4+3-2$ agents are available for $x_j$. For the last seat $x_k$ there are at least $|T_k|+|T_l|\ge|T_k|+3$. In (c), $|T_k|+|T_l|\ge|T_k|+3$ agents are available. In (d), suppose that at most one of the $x_i$ is an $L$-seat. Then three of the seats have cost one, among them the leaf if there is one, and $m_b\ge3$. The fourth seat $x_l$ has $|T_l|\ge4$, and one friend is set aside for each seat to come. So at least $|T_i|+4$ agents are available.
+\end{proof}
+
+\subsection{Degree four: two leaves at the wide vertex}\label{sec:twoleaves}
+
+As $z$ is wide, at most two of its neighbours are leaves. Suppose that $y_1,y_2$ are leaves and $x_1,x_2$ are not. Let $m_b\ge3$ be as above. By Lemma~\ref{lem:cost}(c) $m_b\le1+\lambda_i$ for $i=1,2$. So each $x_i$ is a $k$-star with $m_b\le k+2$, or an $L$-seat with $m_b=3$. In both cases $x_i$ is satisfied for $b$ as soon as $f_i\ge1$, and $m_b\le|T_i|+1$.
+
+By Table~\ref{tab:bounds}, $t_{y_i}(b)\le2$. Call $b\in K$ \emph{top} at $y_i$ if $t_{y_i}(b)=2$. An agent that is top at $y_i$ and sits there wants $z$ only if all three seats of $N(z)-y_i$ carry its friends. Every $b\in K$ is top at $y_1$ or $y_2$: otherwise $b$ on $z$ and friends of $b$ on $y_1,y_2$ form a closed placement. Let $\tau(b)\ne\emptyset$ be the set of $i\in\{1,2\}$ such that $b$ is top at $y_i$.
+
+(1) \emph{Let $h\in K$ sit on $z$, let $y_1,y_2$ carry agents, at least one of them a friend of $h$, and let $a\in K$ be one of these agents and top at its seat. Then $x_1$ and $x_2$ are satisfied, and $T_2$ can be filled such that $a$ does not want $z$.} If $a$ does not like the agent on the other leaf, it does not want $z$. Otherwise at most $m_a-1\le|T_1|$ of the $|T_1|+|T_2|$ unused agents are friends of $a$. Fill $T_2$ by (H) with agents that $a$ does not like.
+
+(2) \emph{Let $h,a_1,a_2\in K$ be different, let $a_i$ be top at $y_i$, and let $h\to a_1$ or $h\to a_2$. Then $a_1$ and $a_2$ like each other.} Otherwise put $h$ on $z$ and $a_i$ on $y_i$. One of $a_1,a_2$ does not like the other one, so it does not want $z$. By (1) we can fill $T_2$ such that the other one does not want $z$ either, and the placement is closed.
+
+(3) \emph{If $\tau(h)=\{1\}$, no friend of $h$ is top at $y_1$.} Otherwise put $h$ on $z$, such a friend $a$ on $y_1$, and another friend of $h$ on $y_2$. Then $y_2$ is satisfied, since $h$ is not top there. With (1) for $a$ we get a closed placement. The same holds with $1$ and $2$ exchanged.
+
+We show that friendship is symmetric inside $K$, against Lemma~\ref{lem:K}(c). Let $a,h\in K$ and $h\to a$, and let $a$ be top at $y_2$, say. By (3) $h$ is top at $y_1$. As $m_a\ge3$, $K\setminus\{a,h\}$ is not empty. Some $c\in K\setminus\{a,h\}$ is top at $y_1$, too: otherwise $\tau(c)=\{2\}$ for all these $c$, and each of them has a friend other than $h$, which is top at $y_2$, against (3). By (2) for $h,c,a$ the agents $a$ and $c$ like each other. As $c\to a$, (2) for $c,h,a$ shows that $a$ and $h$ like each other.
+
+\subsection{Degree four: no star, at most one leaf at the wide vertex}
+
+By Lemma~\ref{lem:cost}(d) two of the $x_i$, say $x$ and $x'$, are $L$-seats. Let $w,w'$ be the other two, $|T_w|\le|T_{w'}|$. As $w'$ is neither a leaf nor a star, $|T_{w'}|\ge4$.
+
+\emph{Suppose $m=m_b\ge4$ for some $b\in K$.} Let $m\le|T_w|+|T_{w'}|$. Use $C(x)$ for $b$ and the set of two friends of $b$ and all $n-1-m$ non-friends of $b$; it has at least $|T_x|+|T_{x'}|+2$ agents. Then use $C(x')$ for $b$ and the set of two other friends of $b$ and the unused non-friends, at least $n-1-m-(|T_x|-1)+2\ge|T_{x'}|+3$ agents. Each of $x,x'$ carries a friend of $b$, and each of $C_x$, $C_{x'}$ carries at most one. So $x$ and $x'$ are satisfied with $f=1$, $w$ and $w'$ with $f=2$, and the placement is closed. Let $m\ge|T_w|+|T_{w'}|+1$. Fill $T_w$ by (H) with friends of $b$. Then use $C(x)$ for all unused agents except two friends of $b$, at least $|T_x|+|T_{x'}|+|T_{w'}|-2$ agents, and then $C(x')$ for the $|T_{x'}|+|T_{w'}|$ unused agents. The placement is closed by (F).
+
+\emph{So $m_b=3$ for all $b\in K$.} Let $y_1$ be the leaf and $y_2$ the other child of $x'$, let $b\in K$ and $q\in F(b)$. In what follows $b$ is on $z$, $q$ on $x'$, and another friend of $b$ on $x$. Then all four seats are satisfied, since $m_b=3$. If $q\to b$, then $q$ is calm by (K2). Use $C(x)$ for $b$ and $R-\{b,q\}$, and fill the rest of $T_{x'}$ by (H). This placement is closed. So no two agents of $K$ like each other. Hence $b\notin F(q)$, and as $|F(b)-q|=2<m_q$, there is $d\in F(q)\setminus F(b)$. Put $q$ on $x'$ and $d$ on $y_1$, and use $C(x)$ for $b$ and $R-\{b,q,d\}$. At least $n-3-|T_x|\ge|T_{y_2}|+5$ agents are unused. By (K2), $q$ does not want $y_2$. If $t_{y_1}(q)\le0$, then $q$ does not want $y_1$ either, and we fill $T_{y_2}$ by (H) and have a closed placement. So $t_{y_1}(q)\ge1$ for every friend $q$ of an agent of $K$. This applies to $d$, a friend of $q$. Fill $T_{y_2}$ by (H) with unused agents that $d$ does not like. Then $d$ has at most one friend on $N(x')-y_1$, and as $t_{y_1}(d)\ge1$ it does not want $x'$. The placement is closed, a contradiction.
+
+From here on at least one $x_i$ is a star and at most one is a leaf. Let $x_1$ be a star with the smallest number $k_1$ of leaves.
+
+\subsection{Degree four: no leaf at the wide vertex}\label{sec:noleaf}
+
+\begin{lemma}\label{lem:O}
+Let $\mu$ be the smallest value of $m_b$ for $b\in K$. There are $b\in K$ with $m_b=\mu$ and $q\in F(b)$ with $|F(q)\setminus F(b)|\ge2$.
+\end{lemma}
+
+\begin{proof}
+Suppose not. Let $b\in K$ with $m_b=\mu$ and $q\in F(b)$. As $|F(q)|\ge\mu$ and $q\notin F(q)$, we get $F(q)=(F(b)-q)+c_q$ with $c_q\notin F(b)$, and $m_q=\mu$. Fix $b$, let $P=F(b)$, and let $q\ne r$ be in $P$. Then $r\in F(q)$, so by the same argument, with $q$ in place of $b$, $|F(r)\setminus F(q)|=1$. As $q\in F(r)\setminus F(q)$, we have $c_r\in F(q)$, and as $c_r\notin P$ we get $c_r=c_q$. So all $c_q$, $q\in P$, are the same agent $c$. As $c\in F(q)$ and $m_q=\mu$, $F(c)$ contains $F(q)-c=P-q$, for every $q\in P$. So $F(c)\supseteq P$, and $m_c=\mu$ gives $F(c)=P$. So $P+c$ is closed under friendship, and friendship is symmetric inside it, against Lemma~\ref{lem:sym}.
+\end{proof}
+
+If $m_b=\mu$ and $q\in F(b)$, then $|F(q)|\ge\mu>|F(b)-q|$, so $F(q)\not\subseteq F(b)$.
+
+Suppose that no $x_i$ is a leaf. Take $b$ and $q$ from Lemma~\ref{lem:O} and let $P=F(b)$. Put $b$ on $z$ and $q$ on $x_1$. If $q\not\to b$, put two agents of $F(q)\setminus P$ on leaves of $x_1$, together with further friends of $q$ up to the number $\min(m_q,k_1)$. If $q\to b$, put one agent of $F(q)\setminus(P+b)$, further friends of $q$ up to the number $\min(m_q,k_1)-1$, and one more non-friend of $b$ on leaves of $x_1$. Fill the remaining leaves of $x_1$ arbitrarily. Then $q$ is calm by (S). At least two leaves carry non-friends of $b$, so $s_1\le k_1-2$, and $x_1$ is satisfied for every $f_1$. We have $f_i\ge1$ for $i\ge2$. Let $Z$ be the set of the $|T_2|+|T_3|+|T_4|$ unused agents, $\varphi$ the number of friends of $b$ in $Z$ and $\nu=|Z|-\varphi$.
+
+If $\varphi=0$, or if $\varphi=1$ and none of $x_2,x_3,x_4$ is a path seat, fill $T_2,T_3,T_4$ by (H). Then $s_i\le1$, and $s_i=0$ for path seats. So all seats are satisfied. In the other cases we distinguish two possibilities.
+
+(i) \emph{Some $x_i$, $i\ge2$, is not a star.} Let $x_2$ be such a seat, and a path seat if there is one. Then $\lambda_2\le\varphi$. Let $|T_3|\le|T_4|$. If $\nu\ge|T_2|+2$, use $C(x_2)$ for $b$ and the set of $\lambda_2$ friends and all non-friends of $b$ in $Z$. Then $s_2\le\lambda_2-1$, $f_2\ge1$ and $f_3,f_4\ge2$, and the placement is closed. Otherwise $\varphi\ge|T_3|+|T_4|-1\ge|T_3|+2$. Fill $T_3$ by (H) with friends of $b$ and use $C(x_2)$ for $b$ and the $|T_2|+|T_4|$ unused agents. The placement is closed by (F).
+
+(ii) \emph{All $x_i$ are stars}, with $k_1\le k_2\le k_3\le k_4$ leaves. If $\nu\ge6$, fill $T_2,T_3,T_4$ by (H), each with at least two non-friends of $b$. Then $s_i\le k_i-1$ for all $i$, and the placement is closed. If $\varphi\ge|T_2|+|T_3|$, fill $T_2$ and $T_3$ with friends of $b$ and use (F). Otherwise $\nu\le5$ and $\nu\ge|T_4|+1=k_4+2$. So either $k_4=2$ and $\varphi=9-\nu\ge4$, or $k_4=3$, $\nu=5$ and $\varphi=|T_2|+|T_3|-1$. As $q\notin Z$, $\mu\ge\varphi+1$. So $\mu\ge5$, and if $k_2=3$, then $\mu\ge|T_2|+|T_3|=8$.
+
+In this last case we start again with $b$ on $z$, $q$ on $x_1$, and a second friend $q'$ of $b$ on $x_2$. We fill the leaves of $x_1$ and $x_2$ such that $q$ and $q'$ are calm and each star has a non-friend of $b$ on a leaf. Then $f_1,f_2\ge1$, $s_1\le k_1-1$, $s_2\le k_2-1$ and $f_3,f_4\ge2$, so the placement is closed. It remains to choose the agents on the leaves. If $q'\not\to b$, let $c'\in F(q')\setminus(P+b)$. If $q\not\to b$, let $c\in F(q)\setminus(P+b)$ be different from $c'$. These exist since $|F(q)\setminus P|\ge2$ and $F(q')\not\subseteq P$. If $q\not\to b$, it gets $c$ and $k_1-1$ agents of $F(q)\setminus\{q',c,c'\}$. If $q\to b$, it gets a non-friend of $b$ (other than $c'$ if $q'\not\to b$) and $k_1-1$ further agents of $F(q)$, none of them $b$, $q'$ or $c'$. Then, if $q'\not\to b$, it gets $c'$ and $k_2-1$ further agents of $F(q')-q$ that are not on the leaves of $x_1$. If $q'\to b$, it gets a non-friend of $b$ and $k_2-1$ further agents, all not used yet, and for $k_2=3$ the further agents are friends of $q'$. There are enough agents, by the bounds for $\mu$ and since at least four agents other than $b$ are no friends of $b$ by Lemma~\ref{lem:cost}(a). Both $q$ and $q'$ are calm by (S), or by (K2) if $q'\to b$ and $k_2=2$.
+
+\subsection{Degree four: one leaf at the wide vertex}\label{sec:oneleaf}
+
+Let $y$ be the leaf at $z$, and let $x_1,x_2,x_3$ be the other neighbours, $x_1$ a star with the smallest number $k_1$ of leaves among the stars. By Table~\ref{tab:bounds}, $t_y(b)\le2$ for $b\in K$, and again $b$ is \emph{top} at $y$ if $t_y(b)=2$.
+
+\emph{Every $b\in K$ is top at $y$.} Suppose that $b$ is not. Put $b$ on $z$, and use Lemma~\ref{lem:step} with $A=\emptyset$ and an agent $q$ from Lemma~\ref{lem:K}(a) to fill $T_1$. Then $s_1\le k_1-1$. If a friend of $b$ is unused, put it on $y$. Then $f_1\ge1$, and $y$ is satisfied with $f\ge1$, and $f_2,f_3\ge2$. The placement is closed. If no friend of $b$ is unused, $m_b\le k_1$, and $x_1$ is satisfied with $f_1=0$. In every completion $s_2=s_3=0$, and $y,x_2,x_3$ are satisfied with $f\ge1$. The placement is closed.
+
+So an agent $a\in K$ on $y$ wants $z$ only if $x_1,x_2,x_3$ all carry friends of $a$. Otherwise we say that $a$ is content. In all placements below, some $h\in K$ is on $z$ and some $a\in K\cap F(h)$ is on $y$, and we have to make sure that $x_1,x_2,x_3$ are satisfied and $a$ is content. By Lemma~\ref{lem:cost}(b), $m_b\le\lambda_i+\lambda_j$ for $1\le i<j\le3$ and $b\in K$.
+
+(1) \emph{Suppose that $x_3$ is not a star.} Then $m_b\le\lambda_1+\lambda_3=|T_1|+\lambda_3$ for all $b\in K$, and $\lambda_3\le2$. Let $a\in K$, and let $h\in K$ like $a$. Put $h$ on $z$ and $a$ on $y$, and use $C(x_3)$ for $h$ and the set of $\lambda_3$ friends of $h$ other than $a$ and all non-friends of $h$. This set has $|T_1|+|T_2|+|T_3|+1+\lambda_3-m_h\ge|T_2|+|T_3|+1\ge|T_3|+4$ agents. Then $s_3\le\lambda_3-1$, $f_3\ge1$ and $f_1,f_2\ge2$. If $a$ does not like the agent on $x_3$, the placement is closed. Otherwise at most $m_a-1$ of the $|T_1|+|T_2|$ unused agents are friends of $a$. If $m_a-1\le\max(|T_1|,|T_2|)$, we can fill $T_1$ or $T_2$ by (H) with agents that $a$ does not like, and the placement is closed. So $m_a\ge\max(|T_1|,|T_2|)+2\ge5$. Hence $\lambda_3=2$, $m_a=|T_1|+2$ and $|T_2|\le|T_1|$. As $m_a\le\lambda_2+\lambda_3$, $x_2$ is a star, and $|T_2|\ge|T_1|$ by the choice of $x_1$. So $k_1=k_2$, and $m_a=k_1+3$ for all $a\in K$.
+
+(2) \emph{Suppose that $x_1,x_2,x_3$ are stars}, with $k_1\le k_2\le k_3$ leaves. Then $m_b\le|T_1|+|T_2|=k_1+k_2+2$ for all $b\in K$. Moreover, $m_h\ge k_1+3$ for all $h\in K$. Otherwise put $h$ on $z$ and some $a\in F(h)$ on $y$. Then $f_i\ge1$ and $m_h\le k_i+2$, so $x_1,x_2,x_3$ are satisfied. At most $m_a\le|T_1|+|T_2|$ of the $|T_1|+|T_2|+|T_3|$ unused agents are friends of $a$. Fill $T_3$ by (H) with agents that $a$ does not like. The placement is closed.
+
+(3) \emph{Conclusion.} In both cases $k_1+3\le m_a\le k_1+1+|T_3|$ for all $a\in K$. Let $b\in K$ have the smallest $m_b$, let $P=F(b)$, and let $a,q\in P$ be different. Then $F(q)\not\subseteq P$, since $|F(q)|\ge|P|$ and $q\in P\setminus F(q)$. Put $b$ on $z$, $a$ on $y$ and $q$ on $x_1$, and fill the leaves of $x_1$ by Lemma~\ref{lem:step} with $A=\{a\}$. This is possible since $|F(q)\setminus\{a,b\}|\ge k_1+1$. Then $f_1\ge1$, $s_1\le k_1-1$ and $f_2,f_3\ge2$. As the placement is not closed, $a\to q$. So any two agents of $P$ like each other.
+
+Let $a_0,a,q\in P$ be different. Put $a_0$ on $z$, $a$ on $y$ and $q$ on $x_1$, and put $k_1-1$ agents of $P\setminus\{a_0,a,q\}$ and one non-friend of $a_0$ on the leaves of $x_1$. Then $q$ is calm by (S), since it likes $a_0$ and these $k_1-1$ agents. Again $f_1\ge1$, $s_1\le k_1-1$ and $f_2,f_3\ge2$. The agent $a$ likes $a_0$, $q$ and the $k_1-1$ agents. So at most $m_a-k_1-1\le|T_3|$ of the $|T_2|+|T_3|$ unused agents are friends of $a$. Fill $T_2$ by (H) with agents that $a$ does not like. Then $a$ is content, and the placement is closed. This contradiction completes the proof of Theorem~\ref{thm:row1}.\qed
+
+\section{Friendship graphs with free leaves}\label{sec:greedy}
+
+In this section no agent is prescribed on a leaf of $T$. We combine Theorem~\ref{thm:row1}, applied to parts of $T$, with friend-first fillings.
+
+\subsection{Seats with many leaves}
+
+\begin{theorem}\label{thm:many}
+Let $S$ be the set of seats of $T$ with at least four neighbours that are not leaves. Suppose that every $r\in S$ is adjacent to at least $\deg x-1$ leaves for every neighbour $x$ of $r$ that is not a leaf, and that no seat has three neighbours in $S$. Then every friendship graph has a stable assignment on $T$.
+\end{theorem}
+
+\begin{proof}
+Let $\ell(r)$ be the number of leaves adjacent to $r$. If $r,r'\in S$ were adjacent, we would have $\ell(r)\ge\deg r'-1\ge\ell(r')+3$ and $\ell(r')\ge\ell(r)+3$. So no two seats of $S$ are adjacent.
+
+Let $r_1,\dots,r_m$ be the seats of $S$ in any order. For $j=1,\dots,m$ we fill $r_j$ and the leaves adjacent to it as follows. Let $R$ be the set of agents without a seat. Call $p\in R$ \emph{suitable} if $p$ has a friend in $R$ or likes none of the agents on $r_1,\dots,r_{j-1}$. If there is a suitable agent $p$, put it on $r_j$, and give the leaves at $r_j$ to agents of $R-p$, friends of $p$ as long as there are any. If there is none, we \emph{stop}: no agent of $R$ has a friend in $R$, and we place $R$ on all empty seats such that the sum of the utilities of the agents of $R$ is as large as possible.
+
+If the procedure does not stop, consider the components of $T-S$ that have an empty seat. A component with one seat $x$ gets any agent. A component with more than one seat forms, together with its neighbours in $S$, a tree $T'$ in which these neighbours are leaves. The inner seats of $T'$ are not in $S$ and have at most three neighbours that are not leaves. So $T'$ satisfies the hypothesis of Theorem~\ref{thm:row1}. We divide the remaining agents among the components according to their sizes, and fill each of them by Theorem~\ref{thm:row1} with the agents on the seats of $S$ prescribed.
+
+We check the edges. By Lemma~\ref{lem:leaf} edges at leaves of $T$ do not block. Consider an edge $r_jx$ such that $x$ is not a leaf and $r_j$ was filled with a suitable agent $p$. The seat $x$ has at most one neighbour in $S$ other than $r_j$. If all leaves at $r_j$ carry friends of $p$, then $s_p(N(r_j)-x)\ge\ell(r_j)\ge\deg x-1\ge s_p(N(x)-r_j)$. Otherwise no agent that is seated later is a friend of $p$. So the only seat of $N(x)-r_j$ that can carry a friend of $p$ is a seat $r_k$ with $k<j$. If it does, then $p$ has a friend in $R$, because it is suitable. This friend, or another one, sits on a leaf at $r_j$, since $\ell(r_j)\ge\deg x-1\ge1$. In all cases $p$ is content on $r_jx$.
+
+An edge between two seats of a component does not block by Theorem~\ref{thm:row1}. If the procedure has stopped, consider an edge between two agents of $R$. Their exchange changes the utility of no other agent of $R$. So by the choice of the placement not both of them gain.
+\end{proof}
+
+\subsection{Greedy structures without critical edges}
+
+Let $T$ be rooted at an inner seat $r$. For a seat $x$ let $c(x)$ be the number of its children. For a seat $x$ with parent $v$, the \emph{branch} at $x$ is the tree $T_x+v$ formed by the subtree $T_x$ and the seat $v$, which is a leaf of it.
+
+\begin{definition}
+A \emph{greedy structure} on $T$ consists of an inner seat $r$, the root, of a connected set $Q$ of seats with $r\in Q$, and of a division of the set of children of every inner seat $v\in Q$ into a set $D(v)\subseteq Q$ that contains all leaves among them, and a set $E(v)$ disjoint from $Q$, such that $c(x)\le d(v):=|D(v)|$ for all $x\in E(v)$. An edge $vx$ with $x\in D(v)$ is \emph{safe} if $c(x)\le d(v)-1$.
+\end{definition}
+
+\begin{theorem}\label{thm:greedy}
+Let $\mathcal P$ be a class of profiles with non-negative scores that is closed under restriction to subsets of the agents. Suppose that $T$ has a greedy structure in which every edge $vx$ with $x\in D(v)$ is safe, and that for all $x\in E(v)$ the branch $T_x+v$ has, for every profile of $\mathcal P$ and every agent $a$, a stable assignment with $a$ on $v$. Then $T$ has a stable assignment for every profile of $\mathcal P$.
+\end{theorem}
+
+\begin{proof}
+Put any agent on $r$, and process the inner seats of $Q$, parents before children: when $v$ with agent $p$ is processed, the seats of $D(v)$ get the agents without a seat with the highest scores for $p$. Then divide the remaining agents among the branches, and fill each branch by a stable assignment in which the agent on $v$ is the one that sits there already.
+
+An edge between two seats of $T_x$, $x\in E(v)$, has all its neighbours in the branch, so it does not block. Let $x$ be a child of $v\in Q$, and let $p$ be on $v$. The agents on the children of $x$ had no seat when $D(v)$ was filled. So their scores for $p$ are at most the score of every agent on $D(v)$. The set $D(v)-x$ has at least $c(x)$ seats. So $s_p(N(v)-x)\ge s_p(D(v)-x)\ge s_p(C_x)$, and $p$ is content on $vx$.
+\end{proof}
+
+Two special cases do not need any other result.
+
+\begin{corollary}\label{cor:decreasing}
+Suppose that $T$ has a vertex $r$ such that no neighbour of $r$ has a larger degree than $r$ and, with $T$ rooted at $r$, every child of every inner vertex $u\ne r$ has degree at most $\deg u-1$. Then $T$ has a stable assignment for every profile with non-negative scores.
+\end{corollary}
+
+\begin{proof}
+Let $Q$ contain all seats. For $x\in D(r)$ we have $c(x)=\deg x-1\le\deg r-1=d(r)-1$, and for $x\in D(u)$ with $u\ne r$ we have $c(x)=\deg x-1\le\deg u-2=d(u)-1$.
+\end{proof}
+
+\begin{corollary}\label{cor:separating}
+Suppose that $T$ has a seat $r$ that is adjacent to at least $\deg x-1$ leaves for each of its neighbours $x$ that is not a leaf. If for each such $x$ the component of $x$ in $T-r$, with $r$ added as a leaf, has a stable assignment for every profile with non-negative scores and every agent on $r$, then $T$ has a stable assignment for every profile with non-negative scores.
+\end{corollary}
+
+\begin{proof}
+Let $Q$ consist of $r$ and the leaves adjacent to it.
+\end{proof}
+
+\subsection{Critical edges}
+
+For friendship graphs we can also use edges that are not safe, as long as many agents have no seat yet.
+
+\begin{definition}
+Let a greedy structure on $T$ be given. An edge $vx$ with $x\in D(v)$ is \emph{critical} if $v\ne r$, $c(x)\ge c(v)$, $E(v)=E(x)=\emptyset$, $x$ is an inner seat, and every other edge from $v$ to a child is safe.
+\end{definition}
+
+Let $i(T)$ be the number of inner seats of $T$. Put $i^*(T)=i(T)-2$ if $T$ has an inner seat $s$ that has at least $\deg y$ neighbours that are not leaves, for every neighbour $y$ of $s$ that is not a leaf. Otherwise put $i^*(T)=i(T)-1$.
+
+\begin{theorem}\label{thm:critical}
+Suppose that $T$ has a greedy structure with the following properties.
+\begin{itemize}
+\item[\textup{(1)}] For every $x\in E(v)$, every friendship graph and every agent $a$, the branch $T_x+v$ has a stable assignment with $a$ on $v$. This holds in particular if the branch satisfies the hypothesis of Theorem~\ref{thm:row1}.
+\item[\textup{(2)}] For every $x\in D(v)$ the edge $vx$ is safe or critical.
+\item[\textup{(3)}] The inner seats of $Q$ have an order, parents before children, such that for every critical edge $ux$, $u$ the parent of $x$, the seat $x$ comes directly after $u$, and
+\[
+w(x)-(c(x)-c(u))\ge c(u)\,i^*(T)+1,\qquad\text{where } w(x)=n-\sum_{v\text{ before }x}d(v).
+\]
+\end{itemize}
+Then every friendship graph has a stable assignment on $T$.
+\end{theorem}
+
+\begin{proof}
+Put any agent on $r$ and process the inner seats of $Q$ in the order of (3). A seat $v$ that is not the lower end of a critical edge is processed friend-first: the seats of $D(v)$ get friends of the agent on $v$ as long as there are friends without a seat, and then any agents.
+
+Let $ux$ be a critical edge and let $p$ sit on $u$. Write $c=c(u)$. The seat $u$ has just been processed, all its children carry agents, and none of them has been processed. Let $W$ be the set of the agents without a seat together with the agent on $x$, so $|W|=w(x)$. If $p$ has no friend without a seat, process $x$ friend-first. Then $p$ has no friend on $C_x$. Otherwise all children of $u$ carry friends of $p$. Let $X$ be the set of friends of $p$ in $W$. For $y\in X$ consider the following \emph{trial}. Put $y$ on $x$; the former agent of $x$ becomes an agent without a seat. Give the seats of $C_x$ to agents of $W-y$, first to friends of $y$, then to agents that are not friends of $p$, and then to others. All children of $u$ still carry friends of $p$. If for some $y\in X$ the edge $ux$ does not block after the trial, keep the result of this trial and go on.
+
+Suppose that $ux$ blocks after the trial for every $y\in X$. Fix $y$ and let $Z$ be the set of agents on $C_x$. As $p$ gains, $s_p(Z)>s_p(N(u)-x)\ge c-1$. So $Z$ contains at least $c$ friends of $p$ and at most $c(x)-c$ other agents. As $y$ gains, $s_y(Z)<s_y(N(u)-x)\le|N(u)-x|=c$. So $Z$ contains at most $c-1$ friends of $y$. As $c-1<c(x)$, these are all friends of $y$ in $W$. The other at least $c(x)-c+1$ seats of $C_x$ were filled by the second and the third rule. They do not all carry agents that are not friends of $p$. So the third rule was used, and all agents of $W\setminus X$ are in $Z$. This gives $|W\setminus X|\le c(x)-c$ and, by (3), $|X|\ge c\,i^*(T)+1$. Every $y\in X$ has at most $c-1$ friends in $X$. By Lemma~\ref{lem:split}, $X$ contains an acyclic set $A$ with more than $i^*(T)$ agents. If $|A|\ge i(T)$, Lemma~\ref{lem:acyclic} gives a stable assignment, and we are done. Otherwise $|A|=i(T)-1$, and there is a seat $s$ as in the definition of $i^*(T)$. Put $p$ on $s$ and the $n-i(T)$ agents outside $A+p$ on the leaves, and place $A$ on the other inner seats as in the proof of Lemma~\ref{lem:acyclic}. The edges between inner seats other than $s$ do not block for the same reason as there. All neighbours of $s$ that are not leaves carry friends of $p$. So for such a neighbour $y$ we have $s_p(N(s)-y)\ge\deg y-1\ge s_p(N(y)-s)$, and $p$ is content on $sy$. This assignment is stable, and again we are done.
+
+In the remaining case all inner seats of $Q$ are processed. Divide the remaining agents among the branches, and fill each branch by (1) with the agent on $v$ prescribed. We check the edges between inner seats.
+
+An edge between two seats of $T_x$, $x\in E(v)$, does not block, since all neighbours are in the branch.
+
+Let $vx$ be a safe edge, or let $x\in E(v)$, and let $p$ sit on $v$. Every agent that sits on a child of $x$ in the end had no seat at some time after $D(v)$ was filled. If one of them is a friend of $p$, then all seats of $D(v)$ carry friends of $p$, also in the end, because the agent on a seat of $D(v)$ is exchanged only for a friend of $p$. So $s_p(N(v)-x)\ge d(v)-1\ge c(x)$ if $x\in D(v)$, and $s_p(N(v)-x)\ge d(v)\ge c(x)$ if $x\in E(v)$. If none of them is a friend of $p$, then $s_p(C_x)=0$. In all cases $p$ is content on $vx$.
+
+Let $ux$ be a critical edge, and let $y$ be on $x$. When $x$ had been processed, $ux$ did not block, or the agent on $u$ had no friend without a seat. After that, no agent on $N(u)$ changes, because no other edge from $u$ to a child is critical. If the agents on $C_x$ do not change either, $ux$ does not block. In the case without friends this holds for every later change, too. An agent on $C_x$ is exchanged only if there is a critical edge $xx'$ and $y$ had a friend without a seat. Then all children of $x$ carry friends of $y$, and $s_y(C_x)=c(x)\ge c(u)=|N(u)-x|\ge s_y(N(u)-x)$. So $y$ is content on $ux$.
+\end{proof}
+
+\subsection{All trees with at most 25 seats}
+
+\begin{theorem}\label{thm:25}
+Every friendship graph has a stable assignment on every tree with at most $25$ seats.
+\end{theorem}
+
+\begin{proof}
+By a computer enumeration, described in Section~\ref{sec:comp}, every tree with at most $25$ seats satisfies the hypothesis of Theorem~\ref{thm:row1}, or has a greedy structure as in Theorem~\ref{thm:critical} in which all branches satisfy the hypothesis of Theorem~\ref{thm:row1}. Table~\ref{tab:count} shows how many trees need which part of Theorem~\ref{thm:critical}. For one tree with $25$ seats the better value of $i^*(T)$ is needed. Example~\ref{ex:tree25} treats this tree by hand.
+\end{proof}
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}l@{\ \ }r@{\ \ }r@{\ \ }r@{\ \ }r@{\ \ }r@{\ \ }r@{\ \ }r@{\ \ }r@{}}
+\hline
+seats $n$ & $18$ & $19$ & $20$ & $21$ & $22$ & $23$ & $24$ & $25$\\
+\hline
+trees & $123867$ & $317955$ & $823065$ & $2144505$ & $5623756$ & $14828074$ & $39299897$ & $104636890$\\
+not in Theorem~\ref{thm:row1} & $0$ & $1$ & $11$ & $90$ & $602$ & $3500$ & $18298$ & $87969$\\
+without critical edges & $0$ & $0$ & $0$ & $0$ & $4$ & $46$ & $365$ & $2273$\\
+with $i(T)-1$ for $i^*(T)$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $1$\\
+Theorem~\ref{thm:critical} & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$\\
+\hline
+\end{tabular}
+\caption{Numbers of trees with $n$ seats that are not covered by Theorem~\ref{thm:row1}, not covered if in addition greedy structures without critical edges are allowed, not covered if Theorem~\ref{thm:critical} is used with $i(T)-1$ in place of $i^*(T)$, and not covered by Theorem~\ref{thm:critical}. For $n<18$ all numbers but the first are $0$.}\label{tab:count}
+\end{table}
+
+\begin{example}\label{ex:tree25}
+Let $z$ have the neighbours $x,y_1,y_2,a_1,a_2$ and no leaf. The seat $x$ has one leaf and two children with one leaf each. The seat $y_i$ has the children $p_i$ and $s_i$; $s_i$ has one leaf, and $p_i$ has one child $p_i'$ with one leaf. The seat $a_i$ has one child $a_i'$ with one leaf (Figure~\ref{fig:tree25}). The tree has $25$ seats, $16$ of them inner. Take $z$ as the root, $D(z)=\{y_1,a_1,a_2\}$ and $E(z)=\{x,y_2\}$, and let $Q$ contain $z$ and all seats at and below $y_1,a_1,a_2$. We have $c(x)=3$ and $c(y_2)=2$, both at most $d(z)=3$, and the inner trees of the two branches are a star and a path, so the branches satisfy the hypothesis of Theorem~\ref{thm:row1}. The edges $zy_1$, $za_1$, $za_2$, $y_1p_1$, $y_1s_1$ are safe, and so are all edges to leaves, since $c=0$ for a leaf. The edges $p_1p_1'$, $a_1a_1'$, $a_2a_2'$ are critical, with $c=1$ at both ends. In the order $z,y_1,p_1,p_1',a_1,a_1',a_2,a_2',s_1$ we have $w(p_1')=25-6=19$, $w(a_1')=25-8=17$ and $w(a_2')=25-10=15$. Condition (3) with $i(T)-1=15$ asks for $w\ge16$ and fails at $a_2'$. But $z$ has five neighbours that are not leaves, and their degrees are at most $4$. So $i^*(T)=14$, and $w\ge15$ is enough.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=0.8cm,every node/.style={circle,inner sep=1.5pt}]
+\node[fill=black,label=above:{$z$}] (z) at (0,0) {};
+\node[fill=black,label=left:{$x$}] (x) at (-5.4,-1) {};
+\node[fill=black,label=left:{$y_2$}] (y2) at (-2.4,-1) {};
+\node[fill=black,label=right:{$y_1$}] (y1) at (0.6,-1) {};
+\node[fill=black,label=right:{$a_1$}] (a1) at (3.2,-1) {};
+\node[fill=black,label=right:{$a_2$}] (a2) at (5,-1) {};
+\draw[dashed] (z)--(x) (z)--(y2);
+\draw (z)--(y1) (z)--(a1) (z)--(a2);
+\node[draw] (x0) at (-6.4,-2) {}; \node[fill=black] (x1) at (-5.4,-2) {}; \node[fill=black] (x2) at (-4.4,-2) {};
+\node[draw] (x3) at (-5.4,-3) {}; \node[draw] (x4) at (-4.4,-3) {};
+\draw (x)--(x0) (x)--(x1) (x)--(x2) (x1)--(x3) (x2)--(x4);
+\foreach \y/\X/\i in {y2/-2.4/2,y1/0.6/1}{
+\node[fill=black,label=left:{$p_\i$}] (p\i) at (\X-0.6,-2) {}; \node[fill=black,label=right:{$s_\i$}] (s\i) at (\X+0.6,-2) {};
+\node[fill=black,label=left:{$p_\i'$}] (q\i) at (\X-0.6,-3) {}; \node[draw] (l\i) at (\X-0.6,-4) {}; \node[draw] (t\i) at (\X+0.6,-3) {};
+\draw (\y)--(p\i) (\y)--(s\i) (q\i)--(l\i) (s\i)--(t\i);}
+\draw (p2)--(q2); \draw[very thick] (p1)--(q1);
+\foreach \i/\X in {1/3.2,2/5}{
+\node[fill=black,label=right:{$a_\i'$}] (b\i) at (\X,-2) {}; \node[draw] (c\i) at (\X,-3) {};
+\draw[very thick] (a\i)--(b\i); \draw (b\i)--(c\i);}
+\end{tikzpicture}
+\caption{The tree of Example~\ref{ex:tree25}. Inner seats are black, critical edges are thick, and the two branches hang on the dashed edges.}\label{fig:tree25}
+\end{figure}
+
+\section{Exchanges and bounded gains}\label{sec:dyn}
+
+We call the exchange along a blocking edge a \emph{blocking swap}. If every sequence of blocking swaps ends, it ends in a stable assignment. Berriaud, Constantinescu and Wattenhofer proved this for friendship graphs on paths~\cite[Theorem~13]{BCW}. A \emph{branch vertex} of $I(T)$ is a vertex of inner degree at least three.
+
+\begin{theorem}\label{thm:dyn}
+Suppose that $I(T)$ has at most one branch vertex, or exactly two, and these are at distance two in $I(T)$. Then for every friendship graph, from every assignment on $T$, every sequence of blocking swaps ends.
+\end{theorem}
+
+\begin{proof}
+Agents on leaves of $T$ never move, by Lemma~\ref{lem:leaf}. So we work on $J=I(T)$ with integer bonuses as in Section~\ref{sec:bonus}. There are finitely many assignments. So if the statement is false, some sequence of blocking swaps returns to its first assignment, and we repeat it periodically. Call an edge \emph{active} if it is used in it. Root $J$ at the branch vertex, or at an end if $J$ is a path, or at the seat between the two branch vertices.
+
+Let $uv$ be an active edge, $v$ below $u$, such that no edge below $v$ is active. Then the agents on the seats below $v$ are constant, and the agent on $v$ changes only by swaps on $uv$. Let $x$ be an agent that goes from $v$ to $u$ at some time. Later it goes from $u$ to $v$. The utility without the common neighbour is $B=e_v(x)+s_x(N(v)-u)$ on $v$ at both times, and $A=e_u(x)+s_x(N(u)-v)$ and $A'$ on $u$. The gains $A-B$ and $B-A'$ are at least $1$. So $s_x(N(u)-v)$ changes by at least $2$, and $u$ has at least two neighbours other than $v$. Hence $u$ is a branch vertex. It follows that every active edge contains a branch vertex. For suppose that an active edge $uv$ does not, $v$ below $u$. Among this edge and the active edges below $v$ take one, $u'v'$, without an active edge below it. Then $u'$ is a branch vertex below $v$. This is impossible by the choice of the root. All agents on seats that are not adjacent to a branch vertex and are not branch vertices are constant, and we add them to the bonuses.
+
+\emph{One branch vertex $u$.} The swaps take place on the star of $u$ and its neighbours. In the notation of Lemma~\ref{lem:star}, $F$ increases in every swap by at least $g_p+g_q-1\ge1$, a contradiction. If $J$ is a path, there is no active edge.
+
+\emph{Two branch vertices $b_1,b_2$ with the common neighbour $c$.} Let $Y_i$ be the set of the other neighbours of $b_i$. Let $o_v$ be the agent on $v$ and consider
+\[
+F=\sum_v e_v(o_v)+\sum_{i=1,2}\Bigl(s_{o_{b_i}}(Y_i)+s_{o_{b_i}}(c)+\tfrac23\,s_{o_c}(b_i)\Bigr).
+\]
+Let $p$ on $v\in Y_1$ and $q$ on $b_1$ exchange seats, let $g$ sit on $c$, and let $M$ be the set of agents on $Y_1-v$. Let $\delta$ be the change of the sum of the bonuses. Then $g_p+g_q=\delta+s_p(M)-s_q(M)+s_p(g)-s_q(g)$, and $F$ changes by
+\[
+\delta+s_p(M)-s_q(M)+s_p(q)-s_q(p)+s_p(g)-s_q(g)+\tfrac23(s_g(p)-s_g(q))\ge g_p+g_q-\tfrac53 .
+\]
+Let $q$ on $b_1$ and $p$ on $c$ exchange seats, let $M$ be the set of agents on $Y_1$, and let $a$ sit on $b_2$. Then $g_p+g_q=\delta+s_p(M)-s_q(M)+s_q(a)-s_p(a)$, and $F$ changes by
+\[
+\delta+s_p(M)-s_q(M)+\tfrac13(s_p(q)-s_q(p))+\tfrac23(s_q(a)-s_p(a))+s_a(q)-s_a(p)\ge g_p+g_q-\tfrac13-\tfrac13-1 .
+\]
+In a blocking swap $g_p+g_q\ge2$. So $F$ increases by at least $\frac13$ in every swap, a contradiction.
+\end{proof}
+
+The theorem does not extend to all trees. The next example has an inner tree with two adjacent branch vertices.
+
+\begin{example}\label{ex:cycle}
+Consider the tree with the seats $0,\dots,9$ and the friendship graph of Figure~\ref{fig:cycle}. Seat agent $i$ on seat $i$. The swaps on the edges $02,15,03,14$, in this order and repeated three times, are blocking swaps, and the last one restores the first assignment. This is a direct check of twelve swaps.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.42\textwidth}\centering
+\begin{tikzpicture}[x=0.95cm,y=0.85cm,every node/.style={circle,draw,inner sep=1.6pt,font=\footnotesize}]
+\node (a) at (0,0) {0}; \node (b) at (1.4,0) {1};
+\node (c) at (-0.9,0.8) {2}; \node (d) at (-0.9,-0.8) {3}; \node (e) at (2.3,0.8) {4}; \node (f) at (2.3,-0.8) {5};
+\node (g) at (-2,0.8) {6}; \node (h) at (-2,-0.8) {7}; \node (i) at (3.4,0.8) {8}; \node (j) at (3.4,-0.8) {9};
+\draw (a)--(b) (a)--(c) (a)--(d) (b)--(e) (b)--(f) (c)--(g) (d)--(h) (e)--(i) (f)--(j);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.5\textwidth}\centering\small
+\begin{tabular}{@{}llll@{}}
+\hline
+agent & friends & agent & friends\\
+\hline
+$0$ & $2,4,5,6,7,9$ & $3$ & $0,5,6,7$\\
+$1$ & $0,5,7,8,9$ & $4$ & $1,3,8,9$\\
+$2$ & $1,3,6,7$ & $5$ & $2,4,8,9$\\
+\hline
+\end{tabular}
+
+The agents $6,7,8,9$ have no friends.
+\end{minipage}
+\caption{Blocking swaps can cycle on a tree (Example~\ref{ex:cycle}).}\label{fig:cycle}
+\end{figure}
+
+On the cycle with four seats blocking swaps can cycle, too~\cite[Proposition~1]{ALSV}.
+
+For scores in $[0,1]$ we can bound the gains instead of excluding them.
+
+\begin{proposition}\label{prop:bounded}
+Let all scores be in $[0,1]$.
+\begin{itemize}
+\item[\textup{(a)}] On every tree there is an assignment in which no two neighbours have gains, both positive, with sum greater than $3$. For friendship graphs, in every blocking pair of this assignment one of the two gains is exactly $1$.
+\item[\textup{(b)}] If $I(T)$ has at most one branch vertex, there is an assignment in which no two neighbours have gains, both positive, with sum greater than $1$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+(a) Root $T$ and take an assignment with the largest value of $F$, the sum over all seats $v$ of $s_x(C_v)$, where $x$ is the agent on $v$ and $C_v$ the set of its children. Let $p$ on $u$ and $q$ on the child $v$ of $u$ exchange seats, let $M$ be the set of agents on the other children of $u$ and $Z$ the set of agents on the children of $v$, and let $g$ sit on the parent of $u$. The gains are $g_p=s_p(Z)-s_p(M)-s_p(g)$ and $g_q=s_q(M)+s_q(g)-s_q(Z)$. The change of $F$ is
+\begin{multline*}
+s_g(q)-s_g(p)+s_q(M)+s_q(p)-s_p(M)-s_p(q)+s_p(Z)-s_q(Z)\\
+=g_p+g_q+\bigl(s_p(g)-s_q(g)\bigr)+\bigl(s_q(p)-s_p(q)\bigr)+\bigl(s_g(q)-s_g(p)\bigr)\ge g_p+g_q-3 .
+\end{multline*}
+If $u$ is the root, the terms with $g$ are missing. As $F$ is maximal, $g_p+g_q\le3$. For friendship graphs both gains in a blocking pair are integers and at least $1$.
+
+(b) By Lemma~\ref{lem:leaf} we may work on $I(T)$ with bonuses. By Lemma~\ref{lem:pendant} we can delete leaves with a neighbour of degree at most two until a star is left, and stars are good for scores in $[0,1]$ and real bonuses by Lemma~\ref{lem:star}.
+\end{proof}
+
+With two classes of agents all real scores can be admitted, on every graph.
+
+\begin{proposition}\label{prop:classes}
+Let the agents be divided into two classes such that $s_x(y)$ depends only on the classes of $x$ and $y$, and is an arbitrary real number. Then on every finite graph every sequence of blocking swaps along edges ends.
+\end{proposition}
+
+\begin{proof}
+Let $s_x(y)=\alpha_{ij}$ for $x$ in class $i$ and $y$ in class $j$. Two agents of the same class never block. Let $x$ in class $1$ on $u$ and $y$ in class $2$ on $v$ exchange seats, and let $a_i$ and $b_i$ be the numbers of agents of class $i$ on $N(u)-v$ and on $N(v)-u$. The number $e_{11}$ of edges with both ends in class $1$ changes by $b_1-a_1$, and $e_{22}$ by $a_2-b_2$. So $\alpha_{11}e_{11}-\alpha_{12}e_{22}$ changes by $\alpha_{11}(b_1-a_1)+\alpha_{12}(b_2-a_2)$. This is the gain of $x$, which is positive in a blocking swap. The quantity takes finitely many values.
+\end{proof}
+
+Special cases are known. Berriaud et al.~\cite[Theorems~6 and~7]{BCW} have the existence of stable seatings for two classes on cycles and paths. Li et al.~\cite[Theorem~3.7]{LNOX} and Chauhan, Lenzner and Molitor~\cite[Theorem~2]{CLM} treat utilities that count neighbours of the other type on every graph, and, on regular graphs, the fraction of neighbours of the own type up to a threshold.
+
+\section{Real scores: homogeneous sets}\label{sec:hom}
+
+From here to Section~\ref{sec:limits} scores are arbitrary real numbers. The special notation of Section~\ref{sec:row1} is not used any more. We fix $D\ge2$ and consider trees $T$ with maximum degree at most $D$. Logarithms have base $2$. Let $\tw_0(x)=x$ and $\tw_{j+1}(x)=2^{\tw_j(x)}$, so $\tw_j(x)$ is a tower of $j$ twos with $x$ on top.
+
+\begin{theorem}\label{thm:real}
+Let $D\ge2$ and $N(D)=\tw_9(2^{15}D^6)$. Every tree with maximum degree at most $D$ and $n\ge N(D)$ seats has a stable assignment for every profile of real scores.
+\end{theorem}
+
+The proof takes this and the next three sections. The plan is as follows. By Ramsey's theorem a large set of agents contains a large subset whose members look alike in all comparisons that matter. Seated in increasing order from parent to child, such a subset causes no blocking edge (Section~\ref{sec:hom}). We cut $T$ into pieces of bounded size and fill each piece with its own subset. The first problem is the interface between two pieces (Section~\ref{sec:interface}). The second problem is that a bounded number of agents is left over in the end; they are inserted one by one as guests (Section~\ref{sec:guests}). Section~\ref{sec:assembly} puts the parts together.
+
+\subsection{Comparisons with few terms}
+
+\begin{definition}
+Let $S_1,S_2$ be disjoint linearly ordered finite sets of agents; $S_2$ may be empty or have one member. Let $Y,Y'\subseteq S_1\cup S_2$ have at most five members each and satisfy $|Y\cap S_i|=|Y'\cap S_i|$, and let $\beta:Y\to Y'$ be the bijection that preserves the order in each $S_i$. The pair $(S_1,S_2)$ is \emph{$5$-homogeneous} if for all such $Y,Y'$, for every $x\in Y$ and all integers $n_y$, $y\in Y-x$, with $|n_y|\le2D+1$, the sums $\sum n_ys_x(y)$ and $\sum n_ys_{\beta(x)}(\beta(y))$ have the same sign in $\{-,0,+\}$. A set $S_1$ is $5$-homogeneous if $(S_1,\emptyset)$ is.
+\end{definition}
+
+Subsets inherit the property, and so do the same sets with the order of $S_1$ or $S_2$ reversed. The \emph{order type} of $(x,A,B)$, for disjoint sets $A,B$ of agents of the pair without $x$, describes the order of the elements of $x$, $A$ and $B$ in each $S_i$. A set $M\subseteq S_1\cup S_2$ is \emph{$4$-spaced} if any two elements of $M$ in the same $S_i$ have indices in $S_i$ that differ by at least $4$, and each element of $M$ in $S_i$ has at least four elements of $S_i$ below it and at least four above it. If $S_2$ has only one element, this element is exempt.
+
+The next lemma shows that comparisons with few terms decide all comparisons that we need. The phenomenon was found by Rosenthal~\cite[Theorem~2.1]{Ros} for infinite sequences in ordered groups, see also~\cite{RosJ}. Bukh and Matou\v{s}ek~\cite[Lemma~4.1]{BM} proved the finite dichotomy that every long increasing sequence of reals has a long subsequence whose differences at least double towards one end. The lemma is a finite and explicit version for two sets and all agents at the same time.
+
+\begin{lemma}\label{lem:R}
+Let $(S_1,S_2)$ be a $5$-homogeneous pair. Let $x$ be an agent of the pair and $A,B$ disjoint sets of agents of the pair without $x$, $|A|,|B|\le2D$, such that $A\cup B+x$ is $4$-spaced. Then the sign of $s_x(A)-s_x(B)$ depends only on the order type of $(x,A,B)$.
+\end{lemma}
+
+\begin{proof}
+Write $v=s_x$. The \emph{classes} of $x$ are the elements below $x$ in its own set, the elements above $x$ in its own set, and the other set. If $S_2=\{r\}$ and $x\ne r$, then $r$ is not a class but a constant. So there are at most three classes, or two and a constant. Only classes $C$ with an element in $A\cup B$ matter. They have more than four elements.
+
+(i) \emph{Shape.} The sign of $v(b)-v(a)$ for $a<b$ in $C$ is constant, and so is the sign $\tau$ of $v(a)+v(c)-2v(b)$ for $a<b<c$ in $C$. Suppose that $v$ is not constant on $C$. Then it is strictly monotone. Moreover $\tau\ne0$, because otherwise $v(c)=2v(b)-v(a)=v(d)$ for $a<b<c<d$ in $C$. If $v$ increases and $\tau=+$, or $v$ decreases and $\tau=-$, then $|v(c)-v(b)|>|v(b)-v(a)|$ for $a<b<c$, and we call the upper end of $C$ \emph{dominating}. In the other two cases $|v(b)-v(a)|>|v(c)-v(b)|$, and the lower end is dominating. In all cases we have for $o,e,e'\in C$ that follow in this order in the direction of the dominating end
+\begin{equation}\label{eq:double}
+|v(e')-v(o)|>2|v(e)-v(o)|>0 .
+\end{equation}
+
+(ii) \emph{Bases.} Let $u_1,\dots,u_k$ be the elements of $(A\cup B)\cap C$ in the direction of the dominating end, or in any direction if $v$ is constant on $C$, and let $m_C=u_k$. Let $o_C$ be the element of $C$ three steps before $u_1$. It exists, since $u_1$ has distance at least $4$ from $x$ and from the ends of its set. Put $\Delta_C(e)=|v(e)-v(o_C)|$ for elements $e$ of $C$ beyond $o_C$. Let $e_C$ be the element one step after $o_C$, and $m_C'$ the element three steps beyond $m_C$. If $v$ is not constant on $C$, \eqref{eq:double} gives
+\begin{equation}\label{eq:scales}
+\Delta_C(u_1)>4\Delta_C(e_C),\qquad \Delta_C(m_C')>8\Delta_C(m_C),\qquad \Delta_C(u_{j+1})>16\Delta_C(u_j).
+\end{equation}
+Let $n_C=|A\cap C|-|B\cap C|$, let $n_r\in\{-1,0,1\}$ be the coefficient of the constant $r$ if there is one, and let $Z=\sum_Cn_Cv(o_C)+n_rv(r)$. Then
+\begin{equation}\label{eq:leading}
+s_x(A)-s_x(B)=Z+\sum_Cw_C\sum_j\varepsilon_j\Delta_C(u_j),
+\end{equation}
+where $w_C$ is the constant sign of $v(e)-v(o_C)$ for $e$ beyond $o_C$, and $\varepsilon_j$ is $1$ if $u_j\in A$ and $-1$ if $u_j\in B$. By \eqref{eq:scales} the inner sum is $\varepsilon_k\Delta_C(m_C)(1+\vartheta)$ with $|\vartheta|\le\frac1{16}+\frac1{256}+\dots=\frac1{15}$.
+
+(iii) \emph{Separation.} The sign of $Z$ depends only on the order type, since $Z$ has at most three terms. Let $v$ be not constant on $C$. The sign of $|Z|-\Delta_C(e)$ is the same for all $e$ beyond $o_C$, because it is the sign of a sum with at most four terms and coefficients of absolute value at most $2D+1$. It is not $0$, since $\Delta_C$ is strictly monotone. If it is $+$, then $|Z|>\Delta_C(m_C')>8\Delta_C(m_C)$. If it is $-$, then $|Z|<\Delta_C(e_C)<\frac14\Delta_C(m_C)$. Let $C,C'$ be two classes on which $v$ is not constant. The sign of $\Delta_C(e)-\Delta_{C'}(e')$ is the same for all $e$ beyond $o_C$ and $e'$ beyond $o_{C'}$, again a sum with four terms, so it is not $0$. If it is $+$, then $\Delta_C(m_C)>4\Delta_C(e_C)>4\Delta_{C'}(m'_{C'})>32\Delta_{C'}(m_{C'})$.
+
+(iv) \emph{The leading term.} Let $X$ be the largest of the numbers $|Z|$ and $\Delta_C(m_C)$, $C$ not constant. Which one it is depends only on the order type. If $X=0$, then \eqref{eq:leading} is $0$. If $X=|Z|>0$, the other terms in \eqref{eq:leading} have together absolute value at most $3\cdot\frac{16}{15}\cdot\frac18|Z|<|Z|$, and the sign is that of $Z$. If $X=\Delta_C(m_C)$, its term has absolute value at least $\frac{14}{15}X$, and the others have together at most $\frac14X+2\cdot\frac{16}{15}\cdot\frac1{32}X<\frac13X$. So the sign is $w_C$ if $m_C\in A$ and $-w_C$ if $m_C\in B$. All of this depends only on the order type.
+\end{proof}
+
+Applied repeatedly, \eqref{eq:double} gives the following. If $o$ and $L$ follow in the direction of the dominating end and $m$ is $\ell$ steps beyond $L$, then
+\begin{equation}\label{eq:jump}
+|v(m)-v(o)|>2^\ell\,|v(L)-v(o)|\ge2^\ell\,|v(e)-v(o)|\qquad\text{for all $e$ between $o$ and $L$}.
+\end{equation}
+
+\subsection{Increasing fillings}
+
+We use a \emph{seating rule}: agents of a homogeneous set $S$ that are seated have indices in $S$ that differ by at least $4D$, and each has at least $4D$ elements of $S$ on each side. So between two seated agents, and beyond the last one, there is room for $D-1$ further elements such that all together are $4$-spaced. A set with $4D(k+2)$ elements has room for $k$ seated agents.
+
+For a $5$-homogeneous set $S$ the sign of $s_x(b)-s_x(a)$, $a<x<b$ in $S$, is constant. We call $S$ \emph{normalised} if it is not negative. This can be reached by reversing the order. So in a normalised set
+\begin{equation}\label{eq:norm}
+s_x(b)\ge s_x(a)\qquad\text{for } a<x<b\text{ in }S.
+\end{equation}
+We say that an edge $uv$ \emph{sees} the agents on $N(u)\cup N(v)$.
+
+\begin{lemma}\label{lem:mono}
+Let $S$ be a normalised set of a $5$-homogeneous pair, and let $p<q$ in $S$ sit on adjacent seats $u,v$. Suppose that all agents that $uv$ sees belong to the pair and that no agent of $S$ on $N(v)$ is strictly between $p$ and $q$. Then $uv$ does not block.
+\end{lemma}
+
+\begin{proof}
+Let $A$ and $B$ be the sets of agents on $N(u)-v$ and $N(v)-u$, and let $A'$ be the set of agents of $A\cap S$ strictly between $p$ and $q$. Suppose $s_p(B)>s_p(A)$ and $s_q(A)>s_q(B)$. Let $A''$ consist of the elements of $S$ that are $4,8,\dots,4|A'|$ steps above $q$. By the seating rule there is room for them. Let $A^*=(A\setminus A')\cup A''$. Then $(p,A,B)$ and $(q,A^*,B)$ have the same order type. So Lemma~\ref{lem:R} gives $s_q(B)>s_q(A^*)$. Hence $s_q(A')>s_q(A'')$, against \eqref{eq:norm}.
+\end{proof}
+
+\begin{corollary}\label{cor:mono}
+Let a connected set $C$ of seats carry agents of a normalised set $S$ of a $5$-homogeneous pair, let no other seat adjacent to $C$ carry an agent of $S$, and suppose that along every path in $C$ that begins in a fixed seat of $C$, the \emph{start}, the agents increase. Then no edge inside $C$ blocks that sees only agents of the pair.
+\end{corollary}
+
+\begin{proof}
+Let $v$ be the end of the edge farther from the start, with agent $q$. All neighbours of $v$ in $C$ other than $u$ are farther still, so their agents are larger than $q$.
+\end{proof}
+
+The start need not be the highest seat of $C$.
+
+\subsection{Ramsey's theorem}
+
+Let $R_k(m;c)$ be the least $N$ such that for every colouring of the $k$-subsets of an $N$-set with $c$ colours there is an $m$-subset all of whose $k$-subsets have the same colour. Put $\rho_2(m;c)=c^{cm}$ and $\rho_{k+1}(m;c)=c^{\rho_k(m;c)^k}$. The following bound is the classical one of Erd\H{o}s and Rado~\cite{ER}; Ramsey's theorem is from~\cite{Ra30}. We include the proof because we need this explicit form.
+
+\begin{lemma}\label{lem:ER}
+$R_k(m;c)\le\rho_k(m;c)$ for $k\ge2$, $m>k$, $c\ge2$, and $R_2(m;c)\le c^{c(m-2)+1}$.
+\end{lemma}
+
+\begin{proof}
+Let $k\ge1$, $m>k+1$ and $t\ge R_k(m-1;c)$. We show $R_{k+1}(m;c)\le c^{\binom tk}+k-1$. Let $X$ be a set of this size, and colour its $(k+1)$-subsets. Choose $x_1,\dots,x_t$ one after the other, $x_j$ in the current set, and continue in a largest class of the rest when $y$ is classified by the colours of all sets $I\cup\{x_j,y\}$, $I$ a $(k-1)$-subset of $\{x_1,\dots,x_{j-1}\}$. For $j<k$ only $x_j$ is lost, and for $j\ge k$ there are $c^{\binom{j-1}{k-1}}$ classes. If the current set has at least $c^s$ elements before step $j\ge k$, it has at least $c^{s-\binom{j-1}{k-1}}$ after it. The exponents subtracted have the sum $\binom tk$, so an element $x_{t+1}$ is left. The colour of a $(k+1)$-subset of $\{x_1,\dots,x_{t+1}\}$ does not depend on its largest element. This gives a colouring of the $k$-subsets of $\{x_1,\dots,x_t\}$. An $(m-1)$-subset with one colour exists, and with $x_{t+1}$ it is the required set.
+
+For $k=1$ we can take $t=c(m-2)+1\le cm$, which gives both bounds for $R_2$. For $k\ge2$ we take $t=\rho_k(m;c)$ by induction, and $c^{\binom tk}+k-1\le c^{t^k}=\rho_{k+1}(m;c)$.
+\end{proof}
+
+For five agents $y_1,\dots,y_5$ in a given order let $\chi(y_1,\dots,y_5)$ be the list of the signs of all sums in the definition of $5$-homogeneity for $Y=\{y_1,\dots,y_5\}$. For each $x\in Y$ there are $(4D+3)^4$ sums. As $5\log3<8$, there are at most
+\[
+\kappa=2^a,\qquad a=8(4D+3)^4,
+\]
+values of $\chi$. If all $5$-subsets of an ordered set have the same colour $\chi$, then the set without its last four elements is $5$-homogeneous: a set $Y$ with fewer than five elements can be completed by some of the last four elements, with coefficient $0$.
+
+\begin{lemma}\label{lem:two-sets}
+Let $I$ be a linearly ordered set of $w\ge2$ agents, $h\ge1$, and let $X$ be a set of at least $R_5(h+4;2^{aw^4})$ other agents. Then $X$ contains a $5$-homogeneous set $S'$ of $h$ agents such that for all non-empty sets $A\subseteq I$ and $B\subseteq S'$ with $|A|+|B|\le5$ the signs of all sums on $A\cup B$ depend only on $A$, on $|B|$, and on the positions in $B$.
+\end{lemma}
+
+\begin{proof}
+Order $X$ and colour $\{b_1<\dots<b_5\}$ by $\chi(b_1,\dots,b_5)$ together with all $\chi(A,b_1,\dots,b_{5-|A|})$, $A\subseteq I$ with one to four elements. There are at most $1+w+\binom w2+\binom w3+\binom w4\le w^4$ entries, so at most $2^{aw^4}$ colours. Take $h+4$ elements with one colour and drop the last four. A set $B$ in the rest with $|A|+|B|\le5$ becomes the beginning of a $5$-subset when dropped elements are added.
+\end{proof}
+
+\begin{lemma}\label{lem:refine}
+Let $S'_1,\dots,S'_g$, $g\le D-1$, be sets as in Lemma~\ref{lem:two-sets} for the same $5$-homogeneous set $I$, and let $|I|\ge R_4(q+3;\kappa^{4(D-1)})$. Then $I$ has a subset $E$ of $q$ elements such that $(E,S'_i)$ is a $5$-homogeneous pair for every $i$.
+\end{lemma}
+
+\begin{proof}
+Colour $\{a_1<\dots<a_4\}\subseteq I$ by all $\chi(a_1,\dots,a_i,B)$, $B$ a $(5-i)$-subset of $S'_e$, $1\le i\le4$, $1\le e\le g$. By the choice of $S'_e$ this does not depend on $B$. Take $q+3$ elements with one colour and drop the last three. Sets with fewer than five elements are completed as before, by elements of $S'_e$ or by dropped elements.
+\end{proof}
+
+\begin{lemma}\label{lem:one-agent}
+Let $Y$ be a $5$-homogeneous set with at least $R_4(q+3;\kappa)$ elements and $r$ another agent. Then $Y$ has a subset $Z$ of $q$ elements such that $(Z,\{r\})$ is a $5$-homogeneous pair.
+\end{lemma}
+
+\begin{proof}
+Colour $\{a_1<\dots<a_4\}$ by $\chi(a_1,\dots,a_4,r)$ and drop the last three elements of a set with one colour.
+\end{proof}
+
+That Ramsey's theorem makes a finite amount of numerical data depend only on the order is a known principle, see Moran, Snir and Manber~\cite[Theorem~3.3]{MSM}.
+
+\section{The interface between two homogeneous sets}\label{sec:interface}
+
+Let $(E_1,E_2)$ be a $5$-homogeneous pair in which both sets are normalised and large; the sizes are fixed in Section~\ref{sec:assembly}. Agents of $E_1$ are called \emph{ones} and agents of $E_2$ \emph{twos}. In this section a seat $z$ with parent $y$ is given, $y$ and $z$ will carry ones, and all seats far below $z$ will carry twos. We have to find a transition.
+
+\subsection{Weights}
+
+Put $d=D-1$. Let $x$ be a two and $v=s_x$ on $E_1$. As $E_1$ is a class of $x$, step (i) of the proof of Lemma~\ref{lem:R} applies. So $v$ is constant, or strictly monotone with a dominating end, and all twos $x$ have the same behaviour. For $v$ not constant let $\omega=+$ if $v$ grows towards the dominating end, and $\omega=-$ otherwise. We distinguish three cases.
+\begin{itemize}
+\item \emph{Plain case}: $v$ is constant or decreasing.
+\item \emph{Case X}: $v$ is increasing and the upper end is dominating. Then $\omega=+$.
+\item \emph{Case V}: $v$ is increasing and the lower end is dominating. Then $\omega=-$.
+\end{itemize}
+For disjoint $P,P'\subseteq E_1$, not both empty, the \emph{leading} element is the one of $P\cup P'$ next to the dominating end. The pair $(P,P')$ is \emph{favourable} if $\omega=+$ and the leading element is in $P$, or $\omega=-$ and it is in $P'$. A \emph{configuration} of \emph{count} $u=(n_1,n_2)$ consists of disjoint $P,P'\subseteq E_1$ with at most $d$ elements each and $|P|-|P'|=n_1$, and of a set $Q\subseteq E_2$ above $x$ with $|Q|=|n_2|\le d$, such that $P\cup P'\cup Q+x$ is $4$-spaced. We put
+\[
+f=s_x(P)-s_x(P')+\operatorname{sgn}(n_2)\,s_x(Q).
+\]
+By Lemma~\ref{lem:R} the sign of $f$ depends only on $n_2$ and on the order type of $(P,P')$, and not on $x$. Let $\eta\in\{-1,0,1\}$ be the sign of $s_x(q)$ for twos $q$ above $x$, which is constant.
+
+\begin{lemma}\label{lem:weights}
+There are integers $c,h$ with $|c|,|h|\le2(D-1)$ such that $l(u)=cn_1+hn_2$ has the following properties.
+\begin{itemize}
+\item Plain case: if some configuration of count $u$ with $P=\emptyset$ or $P'=\emptyset$ has $f<0$, then $l(u)<0$.
+\item Cases X and V: if some configuration of count $u$ has $f<0$, then $l(u)\le0$. If some configuration of count $u$ with $(P,P')$ favourable has $f<0$, then $l(u)<0$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+We have to solve a finite system of conditions $cn_1+hn_2<0$ or $\le0$ with integers $|n_1|,|n_2|\le d$. The lines $cn_1+hn_2=0$ for all $(n_1,n_2)\ne(0,0)$ of this size divide the $(c,h)$-plane into the origin, open rays and open sectors, and each condition is true on all points or on no point of such a set. Each ray contains a nonzero integer vector with coordinates of absolute value at most $d$. As $d\ge1$, there are at least two lines, and each sector is convex and contains the sum of the two vectors on its sides. So if the system has a real solution, it has an integer solution with $|c|,|h|\le2d$.
+
+\emph{Plain case.} Fix sets $U$ of $d$ ones and $V$ of $d$ twos above $x$ such that $U\cup V+x$ is $4$-spaced. Let $c_0$ be the average of $s_x$ over $U$ and $h_0$ its average over $V$. All configurations of count $u$ with $P=\emptyset$ or $P'=\emptyset$ have the same order type. If one of them has $f<0$, then all have. The average of $f$ over those with $P\cup P'\subseteq U$ and $Q\subseteq V$ is $c_0n_1+h_0n_2$, so this is negative. Hence $(c_0,h_0)$ solves the system.
+
+\emph{Cases X and V.} Let $\mathcal A$ be the set of the counts of configurations with $f<0$, and $\mathcal B\subseteq\mathcal A$ the set of the counts of favourable ones with $f<0$. Suppose that no $(c,h)$ has $l<0$ on $\mathcal B$ and $l\le0$ on $\mathcal A$. If for every $u\in\mathcal B$ there were a linear form that is $\le0$ on $\mathcal A$ and negative at $u$, the sum of these forms would be a solution. So by Farkas' lemma there is $u^*\in\mathcal B$ such that $-u^*$ is in the convex cone generated by $\mathcal A$. By Carath\'eodory's theorem for cones~\cite[Chapter~7]{Schrijver}, $u^*+L_1a_1+L_2a_2=0$ with $L_1,L_2\ge0$ and linearly independent $a_1,a_2\in\mathcal A$, or with fewer terms. By Cramer's rule $L_1,L_2\le2d^2$.
+
+Choose a favourable configuration with count $u^*$ and configurations with counts $a_1,a_2$, all with $f<0$. The sign of $f$ does not change when we move the elements of $E_1$ within the order type. Number $E_1$ from the end that is not dominating. Let $o$ be the element with number $4$. Put the elements of $P$ and $P'$ of all three configurations on the numbers $5,9,\dots,8d+1$, except the leading element $m$ of the first one, which gets the number $8d+1+\ell$ with $\ell=\lceil3\log D\rceil+3$. Let $L$ have the number $8d+1$. Average each $f$ over all sets $Q\subseteq V$, with $V$ as in the plain case. The averages $f^*,f_1,f_2$ are negative, and so is $f^*+L_1f_1+L_2f_2$. In this sum the twos cancel, and $s_x$ may be replaced by $s_x-s_x(o)$ on $E_1$, since the counts add up to $0$. The element $m$ contributes $|v(m)-v(o)|$, since the first configuration is favourable. The other elements contribute at least $-2d(1+L_1+L_2)|v(L)-v(o)|\ge-2d(1+4d^2)|v(L)-v(o)|$. As $2^\ell\ge8D^3\ge2d(1+4d^2)$, the sum is positive by \eqref{eq:jump}, a contradiction.
+\end{proof}
+
+The proof needs at most $11D+8$ elements of $E_1$. From now on $c$, $h$ and $l$ are as in the lemma, and seated agents obey the seating rule.
+
+\begin{lemma}\label{lem:criterion}
+Let a two $x$ sit on $t$ and a one on the adjacent seat $s$. Suppose that $N(t)\cup N(s)$ carries only ones and twos. Let $P$, $Q$ be the sets of ones and twos on $N(t)-s$, let $P'$, $Q'$ be those on $N(s)-t$, and let $u=(n_1,n_2)=(|P|-|P'|,|Q|-|Q'|)$. Suppose that all elements of $Q$ are above $x$, and that
+\begin{itemize}
+\item[\textup{(T)}] $x$ likes every element of $Q$ at least as much as every element of $Q'$ that is above $x$.
+\end{itemize}
+Then $x$ is content on $ts$ in each of the following cases.
+\begin{itemize}
+\item[\textup{(p)}] Plain case: $l(u)\ge0$, and $x$ likes every element of $P$ at least as much as every element of $P'$.
+\item[\textup{(a)}] Cases X, V: $l(u)>0$.
+\item[\textup{(b)}] Cases X, V: $l(u)=0$ and $(P,P')$ is favourable.
+\item[\textup{(c)}] Cases X, V: $l(u)=0$, $P=P'=\emptyset$ and $\eta n_2\ge0$.
+\end{itemize}
+\end{lemma}
+
+Here ``likes at least as much'' means that the score is at least as large.
+
+\begin{proof}
+By \eqref{eq:norm} for $E_2$, elements of $Q'$ below $x$ have at most the score of any two above $x$. So every element of $Q$ has at least the score of every element of $Q'$. We cancel $\min(|Q|,|Q'|)$ elements of $Q$ against elements of $Q'$. The remaining $|n_2|$ elements are in $Q$ if $n_2>0$ and in $Q'$ if $n_2<0$. In the second case we replace those below $x$ by unused twos above $x$, whose score is not smaller. So $s_x(P\cup Q)-s_x(P'\cup Q')\ge f$ for a configuration with the same $P$, $P'$ and count $u$. In case (p) we also cancel elements of $P$ against elements of $P'$, until one of the sets is empty. Lemma~\ref{lem:weights} gives $f\ge0$ in the cases (p), (a) and (b). In case (c), $f=\operatorname{sgn}(n_2)s_x(Q)$ has the sign of $\eta n_2$ or is $0$.
+\end{proof}
+
+\subsection{The labelling}
+
+A \emph{labelling} gives each seat of $T_z$ the label one or two. The seat $y$ has the label one. A one is \emph{isolated} if no adjacent seat has the label one, where $y$ counts as adjacent to $z$. A two is a \emph{top} if its parent is a one. A \emph{mixed edge} $ts$ joins a two $t$ and a one $s$. It is of kind U if $s$ is the parent of $t$, and of kind W if $t$ is the parent of $s$. The count $u(ts)$ is defined by the labels as in Lemma~\ref{lem:criterion}, and $ts$ is a \emph{tie} if $l(u(ts))=0$. For a seat $t$ let $S(t)$ be the set of its children with label one, and for a one $s$ and its child $t$ let $R(s,t)$ be the set of the ones on $N(s)-t$. So for an edge $ts$ of kind U we have $P=S(t)$ and $P'=R(s,t)$. If $ts$ is of kind W and $t$ is a top with parent $g$, then $P=S(t)-s+g$ and $P'=S(s)$. The depth of a seat of $T_z$ is measured from $z$, which has depth $0$.
+
+Let
+\[
+\begin{gathered}
+K_2=2D(D+1)+1,\qquad K_1=(2D+3)K_2,\\
+C=2D(D-1)K_1+(D+1)K_2+D(D+1),\qquad t_1=4C+2,\qquad t_0=t_1+3 .
+\end{gathered}
+\]
+
+\begin{lemma}\label{lem:label}
+There is a labelling of $T_z$ with the following properties.
+\begin{itemize}
+\item[\textup{(a)}] Ones have depth at most $t_1$; $z$ and its children are ones.
+\item[\textup{(b)}] Every two with a child that is a one is a top.
+\item[\textup{(c)}] $l(u(ts))\ge0$ for every mixed edge $ts$.
+\item[\textup{(d)}] In case X: if $ts$ is a tie of kind U and $S(t)=\emptyset$, then $R(s,t)=\emptyset$ and $\eta n_2\ge0$. If $t$ is a top with parent $g$, and $S(t)$ and $R(g,t)$ are not empty, then there is $M\in S(t)$ such that $S(M)=\emptyset$ or $tM$ is not a tie.
+\item[\textup{(e)}] In case V: if $ts$ is a tie of kind U and $R(s,t)=\emptyset$, then $S(t)=\emptyset$ and $\eta n_2\ge0$. If $ts$ is a tie of kind W and $t$ is a top, then $S(s)\ne\emptyset$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+For a labelling let $e_{11}$ and $e_{22}$ be the numbers of edges of $T_z$ and $yz$ with two ones and with two twos. Let $F_0=-ce_{11}+he_{22}$, let $F_1$ be the number of isolated ones of $T_z$, and let $F_2$ be $-\eta$ times the sum of the degrees of the isolated ones of $T_z$. Let $\theta$ be $0$, $1$, $-1$ in the plain case, case X, case V, and
+\[
+I=K_1F_0+\theta K_2F_1+|\theta|F_2,\qquad \Phi=I+\sum_{\text{ones }v\text{ of }T_z}\Bigl(C+1-\tfrac12\operatorname{depth}(v)\Bigr).
+\]
+Take a labelling with the largest value of $\Phi$. Changing the label of one seat changes $e_{11}$ and $e_{22}$ together by at most $D$, and changes only at most $D+1$ seats from isolated to not isolated or conversely. So $I$ changes by at most $C$. At depth $0$ and $1$ the last summand of $\Phi$ exceeds $C$, so these seats are ones. At depth greater than $4C+2$ it is less than $-C$, so these seats are twos. This is (a).
+
+Let $ts$ be a mixed edge. Both ends have depth at least $1$. If we exchange the two labels, $e_{11}$ changes by $|P|-|P'|$ and $e_{22}$ by $|Q'|-|Q|$. So $F_0$ changes by $-l(u(ts))$, $F_1$ by at most $2(D+1)$, $F_2$ by at most $2D(D+1)$, and the sum over the ones changes by $-\frac12$ for kind U and by $+\frac12$ for kind W. As $\Phi$ is maximal and $I$ is an integer, $I$ changes by at most $0$ for kind U and by at most $-1$ for kind W. If $l(u(ts))<0$, $I$ would grow by at least $K_1-2(D+1)K_2-2D(D+1)=1$. This proves (c). If $ts$ is a tie, then, as $K_2>2D(D+1)$, the pair $(\theta F_1,|\theta|F_2)$ does not increase lexicographically, and for kind W it decreases strictly.
+
+\emph{Case X, tie of kind U, $S(t)=\emptyset$.} If $R(s,t)\ne\emptyset$, then $s$ is not isolated before the exchange. After it $t$ is an isolated one, and no one has lost its isolation. So $F_1$ grows, a contradiction. If $R(s,t)=\emptyset$, the isolated one $s$ is replaced by the isolated one $t$, and nothing else changes in $F_1$ and $F_2$ except $-\eta$ times $\deg t-\deg s=n_2$. So $\eta n_2\ge0$.
+
+\emph{Case X, last statement.} Suppose that $S(s)\ne\emptyset$ and $ts$ is a tie for all $s\in S(t)$. Exchange the labels of $t$ and one such $s$. The ones that get a new neighbour with label one are $g$ and the seats of $S(t)-s$. None of them was isolated, because $R(g,t)$ and the sets $S(\cdot)$ are not empty. The new one $t$ is adjacent to $g$, and $s$ was not isolated. So no isolated one disappears. Hence $F_1$ does not decrease, and if it stays equal, the set of isolated ones and $F_2$ stay equal. This contradicts the strict decrease for kind W.
+
+\emph{Case V.} Let $ts$ be a tie, of kind U with $R(s,t)=\emptyset$, or of kind W with $t$ a top and $S(s)=\emptyset$. Then $s$ is isolated. For kind U with $S(t)=\emptyset$ we get $\eta n_2\ge0$ as in case X. Otherwise $t$ is adjacent to a one after the exchange, to a seat of $S(t)$ or to its parent. No seat becomes isolated, and $s$ is no isolated one any more. So $F_1$ falls and $\theta F_1$ grows, a contradiction.
+
+\emph{Cutting off.} Finally we give the label two to all seats strictly below a two whose parent is a two. A one that remains is not strictly below such a two, and a changed seat has all seats below it changed. So the labels of the parent and of the children of a remaining one are not changed. Let $ts$ be a mixed edge that remains. If $t$ is the lower end, its parent is a one, so its children are not changed. If $t$ is the upper end, its parent is a one, since otherwise $s$ would have been changed, and again its children are not changed. So (b) holds, and all labels that are used in (c), (d) and (e) for the remaining edges are the old ones; for the last statement of (d) this includes the neighbours of $g$ and of the seats in $S(t)$, which are remaining ones. Seats of depth $0$ and $1$ are not changed.
+\end{proof}
+
+\subsection{The filling}
+
+Let $y$ be a seat, let $z_1,\dots,z_g$ be some of its children, and for each $i$ let $(E_1,E_2^i)$ be a $5$-homogeneous pair with normalised sets, the same $E_1$ for all $i$. For each $i$ take the labelling of $T_{z_i}$ from Lemma~\ref{lem:label} for the pair $(E_1,E_2^i)$. The cases (plain, X, V) may be different for different $i$. We give all children of $y$ the label one. The \emph{main component} consists of $y$, its children, and all ones that are connected with $y$ by ones. All other components of ones are \emph{lower components}. The highest seat of a lower component has a two as parent, and this is a top by (b).
+
+\begin{lemma}\label{lem:interface}
+We can fill $y$, its children, the ones of all $T_{z_i}$ with agents of $E_1$, and the twos of depth at most $t_0$ in $T_{z_i}$ with agents of $E_2^i$, such that the following holds. The agents of the main component increase from parent to child, and a two whose parent is a two has a larger agent than its parent. No edge of $T_{z_i}$ that sees a one blocks.
+\end{lemma}
+
+\begin{proof}
+We describe the order of the agents; the seating rule can be observed if the sets are large.
+
+\emph{Order of the twos in $T_{z_i}$.} By homogeneity, $x\in E_2^i$ prefers among two twos above it always the larger one, or is always indifferent, or always prefers the smaller one. In the first two cases all tops come first, and then all other twos in breadth first order. In the third case each top is followed immediately by its children that are twos, block after block, and then come all other twos in breadth first order.
+
+\emph{Order of the ones.} The set $E_1$ is divided into intervals $\mathrm{Low}_g<\dots<\mathrm{Low}_1<\mathrm{Main}<\mathrm{High}_1<\dots<\mathrm{High}_g$. The main component gets agents of $\mathrm{Main}$ in breadth first order. The lower components of $T_{z_i}$ get agents of $\mathrm{Low}_i$ and $\mathrm{High}_i$ as follows. We omit the index $i$.
+\begin{itemize}
+\item \emph{Plain case.} Low: the highest seats of the lower components, deeper seats smaller. High: the other seats of the lower components in breadth first order.
+\item \emph{Case V.} For every lower component with at least two seats, with highest seat $s$, choose a child $r(s)$ of $s$ with label one, the start of the component. Low: all starts, deeper ones smaller. High: all other seats of lower components in breadth first order.
+\item \emph{Case X.} Every lower component gets an interval of the order, breadth first inside. We insert these intervals in the order of increasing depth of the tops above them. Let $t$ be a top with parent $g'$ and $S(t)\ne\emptyset$. If $R(g',t)=\emptyset$, the components with highest seat in $S(t)$ are put below everything that has been placed. If $R(g',t)\ne\emptyset$, take $M$ from Lemma~\ref{lem:label}(d). The component of $M$ is put above everything that has been placed, and those of the other seats of $S(t)$ below everything.
+\end{itemize}
+
+\emph{Edges with equal labels.} Every component of ones and every component of twos increases from one start. In case V the start of the component of $s$ is $r(s)$: it is smaller than $s$ and than its own children, and all other seats are larger than their parents, because $s$ has a smaller depth than its other children. So these edges do not block by Corollary~\ref{cor:mono}, applied to the pair $(E_1,E_2^i)$.
+
+\emph{Mixed edges.} Let $t$ be the two, with agent $x$, and $s$ the one. We show that $x$ is content by Lemma~\ref{lem:criterion}. The seat $t$ is a top, by definition for kind U and by (b) for kind W. So all twos on $N(t)-s$ are children of $t$, and their agents are above $x$. The twos on $N(s)-t$ are children of $s$, or, for kind U, the parent of $s$. In both cases they are tops, the latter by (b). So $Q'$ consists of agents on tops. In the first order of the twos the agents of $Q$ are above all tops, and in the second order they are below every top above $x$. So (T) holds. By (c), $l(u(ts))\ge0$.
+
+\emph{Plain case.} Here $x$ likes smaller ones at least as much as larger ones. Kind U: $P$ is on $S(t)$, so it is in Low. The elements of $P'$ are on children of $s$, in Main or High, and on the parent of $s$, if it is a one. This parent is in Main or High, or it is in Low and has a smaller depth than the seats of $S(t)$. So every element of $P$ is smaller than every element of $P'$. Kind W: $P'$ is on $S(s)$, in High. The seats of $S(t)-s$ are in Low, and the parent of $t$ is in Low or Main, or in High with a smaller depth than the seats of $S(s)$. So again $P$ is below $P'$, and (p) applies.
+
+\emph{Case X.} If $ts$ is not a tie, (a) applies. Let $ts$ be a tie. The pair $(P,P')$ is favourable if the largest element of $P\cup P'$ is in $P$. Kind U: $P$ is on $S(t)$ and $P'$ on $R(s,t)$. If $P=\emptyset$, then $P'=\emptyset$ and (c) applies, by Lemma~\ref{lem:label}(d). If $P\ne\emptyset=P'$, the pair is favourable. If both are not empty, the agent on $M$ is larger than the whole component of $s$, which has been placed before. Kind W: $P$ is on $S(t)-s$ and the parent $g'$ of $t$, and $P'$ is on $S(s)$. If $P'=\emptyset$, the pair is favourable. If $R(g',t)=\emptyset$, the component of $s$ is below the agent on $g'$. If $R(g',t)\ne\emptyset$ and $s\ne M$, the agent on $M$ is in $P$ and larger than the component of $s$. If $s=M$ and $P'\ne\emptyset$, then $tM$ is not a tie.
+
+\emph{Case V.} Again let $ts$ be a tie. The pair is favourable if the smallest element of $P\cup P'$ is in $P'$. Kind U: if $P'=\emptyset$, then $P=\emptyset$ and (c) applies, by Lemma~\ref{lem:label}(e). Let $P'\ne\emptyset$. The seats of $S(t)$ are no starts, so they are in High. If $s$ is in the main component, then its parent is a one in Main and in $P'$. If $s$ is the highest seat of a lower component, then $P'$ is on all children of $s$ with label one, so it contains the agent on $r(s)$ in Low. Otherwise the parent of $s$ is a one in the same component. It is a start, in Low, or it is in High with a smaller depth than the seats of $S(t)$. Kind W: $P'$ is on $S(s)\ne\emptyset$ and contains the agent on $r(s)$, in Low. The seats of $S(t)-s$ are in High. The parent of $t$ is in Main or High, or it is a start with a smaller depth than $r(s)$, and then it is larger than $r(s)$. So the pair is always favourable, and (b) applies.
+\end{proof}
+
+\section{Guests}\label{sec:guests}
+
+In the end some seats, one in each of many pieces, are empty, and the agents that are left over are put there one by one. Such a guest $r$ is an arbitrary agent. We may rearrange a bounded part of the piece, but the agents near its boundary have to remain in increasing order.
+
+\subsection{A guest near a leaf}
+
+Let $(Z,\{r\})$ be a $5$-homogeneous pair, $Z$ normalised, and let $v=s_r$ on $Z$. As in Section~\ref{sec:interface}, $v$ is constant or strictly monotone with a dominating end, and in the second case $\omega$ and \emph{favourable} pairs $(P,P')$ are defined.
+
+\begin{lemma}\label{lem:hostweight}
+Let $|Z|\ge11D+9$. There is $e\in\{1,0,-1\}$ such that the following holds for all disjoint sets $P,P'\subseteq Z$, not both empty, with at most $D$ elements each such that $P\cup P'$ is $4$-spaced. Let $n=|P|-|P'|$. If $v$ is constant and $en\ge0$, or if $en>0$, or if $en=0$ and $(P,P')$ is favourable, then $s_r(P)\ge s_r(P')$.
+\end{lemma}
+
+\begin{proof}
+If $v$ is constant, let $e$ be its sign. Let $v$ be not constant. We use the proof of Lemma~\ref{lem:R} for $x=r$, $A=P$, $B=P'$. The only class is $Z$. Let $o$ be the element $o_C$ of step (ii); the first term of \eqref{eq:leading} is $nv(o)$. For $a,y\in Z$ such that $y$ follows $a$ in the direction of the dominating end the signs of $v(a)$ and, for $1\le i\le D$, of $i|v(a)|-|v(y)-v(a)|$ do not depend on $a$ and $y$, since the second one is the sign of a sum with two terms. It is not $0$, since $v$ is strictly monotone.
+
+If $|v(a)|>|v(y)-v(a)|$ for all these $a,y$, let $e$ be the sign of $v$. For $n\ne0$ the largest number in step (iv) is $|nv(o)|$, so $s_r(P)-s_r(P')$ has the sign of $en$. If $|v(a)|<|v(y)-v(a)|$ for all these $a,y$, let $e=0$. As $Z$ is large, \eqref{eq:jump} gives $D|v(a)|<|v(y)-v(a)|$ for some $a,y$, and so $i|v(a)|<|v(y)-v(a)|$ for all $a,y$ and $i\le D$. So in this case, and in both cases for $n=0$, the leading element decides in step (iv), and $s_r(P)-s_r(P')>0$ if $(P,P')$ is favourable.
+\end{proof}
+
+Put $Q_3=\rho_4(4D(D^3+2)+3;\kappa)+2D+9$.
+
+\begin{lemma}\label{lem:host}
+Let $a$ be a seat, $H$ a number, and let $\mathrm{Reg}$ be the set of all seats of $T_a$ with depth at most $H$. Let $l\in\mathrm{Reg}$ be a leaf of $T$ with depth at most $H-D-6$, such that at least $Q_3$ seats of the path from $a$ to $l$ have depth at most $\operatorname{depth}(l)-D-8$ and a child that is not on the path. Let $S$ be a normalised $5$-homogeneous set. Suppose that all seats of $\mathrm{Reg}$ except $l$, and all other seats at distance at most $3$ from $\mathrm{Reg}$, carry agents of $S$ that increase from parent to child, that the agent on the parent of $a$ is smaller than all agents on $\mathrm{Reg}$, and that the agents on the seats of $T_a$ below $\mathrm{Reg}$ at distance at most $3$ from it are larger. Let $r$ be any other agent. Then the agents on $\mathrm{Reg}$ and $r$ can be rearranged on $\mathrm{Reg}$ such that no edge that sees a seat of $\mathrm{Reg}$ blocks.
+\end{lemma}
+
+\begin{proof}
+Let $u_0$ be the neighbour of $l$; it has degree at least $2$. Go from $u_0$ to a neighbour of strictly larger degree as long as this is possible, and let $t^+$ be the last seat. There are at most $D$ steps. So $\deg t^+\ge\deg v$ for all neighbours $v$ of $t^+$, and some neighbour $M$ of $t^+$ has $\deg M<\deg t^+$, namely $l$ or the last seat but one of the walk. The three \emph{candidates} $l,u_0,t^+$ have distance at most $D+1$ from $l$.
+
+\emph{Regions.} For a candidate $t$ let $g(t)$ be the seat three steps above $t$, let $\mathrm{Loc}(t)$ be the set of the seats at distance $1$, $2$ or $3$ from $t$, $\mathrm{Anc}(t)$ the set of the seats of $\mathrm{Reg}$ above $g(t)$, $\mathrm{Desc}(t)$ the set of all seats of $\mathrm{Reg}\cap T_{g(t)}$ that are not in $\mathrm{Loc}(t)+t$, and $\mathrm{Oth}(t)$ the set of all other seats of $\mathrm{Reg}-t$. All seats of $\mathrm{Loc}(t)$ are in $\mathrm{Reg}$, and there are at most $D+D(D-1)+D(D-1)^2\le D^3$ of them. Let $G$ be a set of $Q_3$ children off the path as in the hypothesis. Their depth is at most $\operatorname{depth}(l)-D-7$, and that of $g(t)$ is at least $\operatorname{depth}(l)-D-4$. The seats above $t$ with depth at most $\operatorname{depth}(l)-D-1$ are on the path from $a$ to $l$ or above $a$. So $G\subseteq\mathrm{Oth}(t)$ for each candidate $t$.
+
+\emph{Middle agents.} Number the $|\mathrm{Reg}|-1$ agents on $\mathrm{Reg}$ increasingly. If $r$ is put on $t$, the set $\mathrm{Anc}(t)$ will get the first $|\mathrm{Anc}(t)|$ of them and $\mathrm{Desc}(t)$ the last $|\mathrm{Desc}(t)|$. For some candidates $t',t''$ there are at least $|\mathrm{Reg}|-1-|\mathrm{Anc}(t')|-|\mathrm{Desc}(t'')|$ agents that are not among these first or last ones for any candidate. A common seat of $\mathrm{Anc}(t')$ and $\mathrm{Desc}(t'')$ is above $g(t')$ and below $g(t'')$. So its depth is between $\operatorname{depth}(l)-D-3$ and $\operatorname{depth}(l)+D-3$. As $\mathrm{Anc}(t')$ is on one downward path, there are at most $2D+8$ common seats. As $G$ is disjoint from both sets, the number of these \emph{middle} agents is at least $Q_3-2D-9$. By Lemma~\ref{lem:one-agent} there is a set $Z$ of $4D(D^3+2)$ middle agents such that $(Z,\{r\})$ is a $5$-homogeneous pair. Take $e$ from Lemma~\ref{lem:hostweight} for this pair. We put $r$ on
+\[
+t=\begin{cases}
+l&\text{if $e=-1$, or if $e=0$ and $v$ is constant or $\omega=-$,}\\
+u_0&\text{if $e=0$, $v$ is not constant and $\omega=+$,}\\
+t^+&\text{if $e=1$.}
+\end{cases}
+\]
+Seat agents of $Z$ on $\mathrm{Loc}(t)$ by the seating rule for $Z$, in an order given below, the other middle agents and the remaining agents between the first and the last ones on $\mathrm{Oth}(t)$ in breadth first order, and fill $\mathrm{Anc}(t)$ and $\mathrm{Desc}(t)$ in breadth first order.
+
+\emph{Edges between agents of $S$.} The graph $T-t$ has the component $C_0$ that contains the parent $v_0$ of $t$, if $t$ is not the root, and the components $C_1,C_2,\dots$ of the children $v_1,v_2,\dots$ of $t$. In all cases $C_0\cap\mathrm{Loc}(t)$ will be filled increasingly from parent to child, and $C_i\cap\mathrm{Loc}(t)$, $i\ge1$, increasingly along all paths from one start in $C_i\cap\mathrm{Loc}(t)$. A child of a seat of $\mathrm{Loc}(t)$ is $t$ or in $\mathrm{Loc}(t)\cup\mathrm{Desc}(t)$, a child of a seat of $\mathrm{Oth}(t)$ is in $\mathrm{Oth}(t)$ or below $\mathrm{Reg}$, and the parent of a seat of $\mathrm{Oth}(t)$ is in $\mathrm{Oth}(t)\cup\mathrm{Anc}(t)$. So the agents increase along all paths away from the start in each $C_i$, and from parent to child in the part of $C_0$ that carries agents of $S$. An edge that sees $r$ and does not contain $t$ sees besides $r$ only seats of $\mathrm{Loc}(t)$, that is, agents of the pair $(Z,\{r\})$. The other edges that see a seat of $\mathrm{Reg}$ see only agents of $S$. So by Lemma~\ref{lem:mono} no edge blocks that sees a seat of $\mathrm{Reg}$ and does not contain $t$.
+
+\emph{Edges at $t$.} We show that $r$ is content on each edge $tv_i$. Let $P$ and $P'$ be the sets of agents on $N(t)-v_i$ and $N(v_i)-t$, so $n=\deg t-\deg v_i$. ``More extreme'' means nearer to the dominating end of $Z$.
+
+\emph{$t=l$.} The only edge is $lu_0$. Here $P=\emptyset\ne P'$ and $n<0$. If $e=-1$ or $v$ is constant, Lemma~\ref{lem:hostweight} applies. If $e=0$ and $\omega=-$, the pair is favourable. Fill $\mathrm{Loc}(l)$ in breadth first order.
+
+\emph{$t=u_0$.} Here $e=0$ and $\omega=+$. The seat $l$ is a component $C_i$ of its own. Let its agent be more extreme than all others on $\mathrm{Loc}(t)$, and fill the rest of $\mathrm{Loc}(t)$ in breadth first order. On the edge $lu_0$ we have $P'=\emptyset\ne P$, and on all other edges $tv_i$ the agent on $l$ is in $P$. So all pairs are favourable.
+
+\emph{$t=t^+$.} Here $e=1$ and $n\ge0$ on all edges. If $v$ is constant or $n>0$, Lemma~\ref{lem:hostweight} applies. Let $v$ be not constant. We call $v_i$ \emph{tied} if $n=0$, that is, $\deg v_i=\deg t\ge2$, and choose the order on $\mathrm{Loc}(t)$ such that the pair is favourable for all tied $v_i$.
+\begin{itemize}
+\item $\omega=+$: the agents on the component of $M$ in $\mathrm{Loc}(t)$ are more extreme than all others on $\mathrm{Loc}(t)$, and inside each component the order is breadth first. If $v_i$ is tied, then $v_i\ne M$, the agent on $M$ is in $P$, and $P'$ is on the component of $v_i$.
+\item $\omega=-$, and the upper end is dominating: first the children of $t$, then the seats of $C_0$ in breadth first order, then all others in breadth first order. If $v_i$, $i\ge1$, is tied, it has a child, which has a larger agent than all seats of $N(t)$. If $v_0$ is tied, its parent has a larger agent than all children of $t$. So the largest element is in $P'$.
+\item $\omega=-$, and the lower end is dominating: for each $i\ge1$ such that $v_i$ is not a leaf choose a child $w_i$ of $v_i$, the start of $C_i$. First come all $w_i$, then the seats of $C_0$ in breadth first order, then all others in breadth first order. If $v_i$, $i\ge1$, is tied, then $w_i$ has a smaller agent than all seats of $N(t)$. If $v_0$ is tied, its parent has a smaller agent than all children of $t$. So the smallest element is in $P'$. The order in $C_i$ increases from $w_i$, since the agent on $w_i$ is smaller than that on $v_i$, and this is smaller than those on the other children of $v_i$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{A guest on a run of seats of degree two}
+
+The next lemma is the Insertion lemma of~\cite[Lemma~3.5]{Pe26}, restricted to normalised sets, where three of the four orders suffice, and with an explicit bound. We repeat the proof.
+
+\begin{lemma}\label{lem:run}
+Let $L_1=2^{219}+6$. Let $L_1+1$ consecutive seats of degree $2$ on a path carry a normalised $5$-homogeneous set $M$ in increasing order, except for one empty seat that is not among the first or the last three, and let the two neighbours of the path outside carry agents of a normalised $5$-homogeneous set that contains $M$, such that the order is increasing there, too. Let $r$ be any other agent. Then the agents of $M+r$ can be rearranged on these seats such that the first three and the last three agents keep their seats and no edge between two of these seats blocks.
+\end{lemma}
+
+\begin{proof}
+We order all agents such that $r$ is the last one and the order on $M$ is the given one. We say that $x$ \emph{prefers} $y$ to $z$ if $s_x(y)>s_x(z)$, or if the scores are equal and $y$ is larger than $z$. This is a strict ranking for each $x$. For $x\in M$ it is described by three data that do not depend on $x$. Let $\lambda=1$ if $x$ prefers the larger one of two agents of $M$ below $x$, and $\lambda=0$ otherwise. Let $\eta$ be defined in the same way for agents above $x$. By \eqref{eq:norm} every $x$ prefers each agent of $M$ above it to each agent of $M$ below it. If the agents $w,x,y,z$ sit on consecutive seats in this order, and the seats of $x$ and $y$ have degree $2$, the edge between $x$ and $y$ does not block if $x$ prefers $w$ to $z$ or $y$ prefers $z$ to $w$. Then we call the quadruple $(w,x,y,z)$ \emph{good}. It is good in particular if $x$ and $y$ \emph{agree}, that is, both prefer $w$ to $z$ or both prefer $z$ to $w$. If $w,x,y,z\in M$ and neither $w$ nor $z$ is strictly between $x$ and $y$, then $x$ and $y$ agree. So increasing quadruples are good.
+
+Leave out the first three and the last three agents of $M$, and colour the pairs $i<j$ of the others by the answers to three questions: does $r$ prefer $j$ to $i$, does $j$ prefer $r$ to $i$, and does $i$ prefer $r$ to $j$? By Lemma~\ref{lem:ER} we have $R_2(11;8)\le8^{73}=2^{219}$. So there are $e_1<\dots<e_{11}$ all of whose pairs have the same colour. Let $U$ be the set of them, and let $\rho=1$ if $r$ prefers the larger one of two members of $U$, and $\rho=0$ otherwise. All $x\in U$ have the same opinion on $r$ against lower members of $U$, and the same opinion on $r$ against higher members.
+
+We use three orders. In each of them $r$ and $k\in\{4,7\}$ members of $U$, denoted by $1<\dots<k$, form a block, and the other agents of $M$ stand in increasing order before and after the block. In H1 and H2 the members of the block are $e_5,\dots,e_{4+k}$, and the block stands immediately after $e_1$. In L1 they are $e_1,\dots,e_4$, and the block stands immediately before $e_{11}$. Let $f''<f'<f$ be the last three agents before the block and $g<g'<g''$ the first three after it. The orders are
+\begin{align*}
+\text{H1:}&\quad f'',f',f,\;1,4,r,2,3,\;g,g',g''; &\text{L1:}&\quad f'',f',f,\;3,1,r,2,4,\;g,g',g'';\\
+\text{H2:}&\quad f'',f',f,\;1,4,r,3,6,2,7,5,\;g,g',g''.
+\end{align*}
+In H1 and H2 we have $f=e_1$, $g\le e_2$, $g'\le e_3$ and $g''\le e_4$, so $f$ and $g$ and their neighbours outside the block are lower than its members. In L1 we have $g=e_{11}$, $f\ge e_{10}$, $f'\ge e_9$ and $f''\ge e_8$, so they are higher. The first three and the last three agents of $M$ keep their places. In H1 and H2 the members of the block rank the lower agents monotonically, and they rank $e_1$ and $e_2$ on the same side of $r$. So they rank $f$ and $g$ on this side of $r$, too. In L1 the same holds with $e_{10}$ and $e_{11}$. Hence two members of the block that have $f$ on the same side agree on $\{f,r\}$, and the same holds for $g$ and for members of the block.
+
+We use H1 if $\lambda=\eta=0$ or $\lambda=\rho=1$, L1 if $\lambda=1$ and $\rho=0$, and H2 if $\lambda=0$ and $\eta=1$. Table~\ref{tab:run} gives a reason for each quadruple of consecutive agents that is not increasing.
+\end{proof}
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}l@{\ \ }p{0.86\textwidth}@{}}
+\hline
+H1&The inner agents agree in $(f',f,1,4)$, $(f,1,4,r)$, $(r,2,3,g)$, $(3,g,g',g'')$.\\
+&$(1,4,r,2)$: $4$ prefers $1$ to $2$ if $\lambda=0$, and $r$ prefers $2$ to $1$ if $\rho=1$.\\
+&$(4,r,2,3)$: $2$ prefers $3$ to $4$ if $\eta=0$, and $r$ prefers $4$ to $3$ if $\rho=1$.\\
+&$(2,3,g,g')$: $3$ prefers $2$ to $g'$ if $\lambda=1$, and $g$ prefers $g'$ to $2$ if $\eta=0$.\\
+\hline
+L1&The inner agents agree in $(f'',f',f,3)$, $(f,3,1,r)$, $(r,2,4,g)$, $(4,g,g',g'')$.\\
+&$(f',f,3,1)$: $f$ prefers $f'$ to $1$. \quad $(3,1,r,2)$: $r$ prefers $2$ to $3$. \quad $(1,r,2,4)$: $r$ prefers $1$ to $4$.\\
+&$(2,4,g,g')$: $g$ prefers $g'$ to $2$.\\
+\hline
+H2&The inner agents agree in $(f',f,1,4)$, $(f,1,4,r)$, $(r,3,6,2)$, $(2,7,5,g)$, $(5,g,g',g'')$.\\
+&$(1,4,r,3)$: $4$ prefers $1$ to $3$. \quad $(4,r,3,6)$: $3$ prefers $6$ to $4$. \quad $(3,6,2,7)$: $2$ prefers $7$ to $3$.\\
+&$(6,2,7,5)$: $2$ prefers $6$ to $5$. \quad $(7,5,g,g')$: $5$ prefers $7$ to $g'$.\\
+\hline
+\end{tabular}
+\caption{The quadruples of the three orders in Lemma~\ref{lem:run}.}\label{tab:run}
+\end{table}
+
+\section{The assembly}\label{sec:assembly}
+
+\subsection{Pieces}
+
+The following constants depend only on $D$; each of them uses only earlier ones, and $t_0$, $\kappa$, $Q_3$, $L_1$ are given above.
+\begin{equation}\label{eq:const}
+\begin{gathered}
+K=3(L_1+2)(Q_3+2),\quad q_1=4D(D^{t_0+2}+2),\quad w=\rho_4(q_1+3;\kappa^{4(D-1)}),\quad Q_b=D^{2K}w,\\
+Q^*=2Q_b+2,\quad p=D^{2K+1}Q^*,\quad Q_1=8Dp,\quad G_0=\rho_5(Q_1+4;2^{aw^4})+D^{2K}Q_1 .
+\end{gathered}
+\end{equation}
+We prove Theorem~\ref{thm:real} for $n\ge30KpG_0$. In Appendix~\ref{sec:const} we show that $30KpG_0\le N(D)$.
+
+Root $T$ at any seat, and let $\delta\in\{K,\dots,2K-1\}$ be a number that is fixed later. The depths $d_j=\delta+(j-1)K$, $j\ge1$, are called \emph{levels}. A seat $z$ at a level is a \emph{cut seat} if at least $Q^*$ seats are strictly below it. The \emph{piece} $P_0$ consists of all seats that have no cut seat strictly above them. For a cut seat $z$ the piece $P(z)$ consists of all seats strictly below $z$ that have no cut seat strictly between them and $z$. So each seat is in exactly one piece. A piece has at most $D^{2K}$ seats down to its first level, and at most $Q^*-1$ seats strictly below each seat of this level that is not a cut seat. So it has at most $D^{2K}Q^*\le p$ seats. We write $d$ for the first level that a piece contains, if there is one. The cut seats of the piece are at depth $d$.
+
+The \emph{windows} are the sets of depths from $d_j+t_0+2$ to $d_{j+1}-8$, $j\ge1$. A window has $\Omega=K-t_0-9$ depths. For a seat $a$ at the first depth of a window all seats of $T_a$ in the window belong to the piece of $a$. Figure~\ref{fig:depths} shows the depths of a piece.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\draw[thick] (0,0)--(13,0);
+\foreach \x/\l in {0/{$d-K$},2.2/{$+t_1$},3.1/{$+t_0$},3.9/{},8.6/{$d-8$},9.8/{$d-3$},10.5/{},11.2/{},11.9/{$d$}} \draw (\x,0.12)--(\x,-0.12) node[below] {\l};
+\node[above] at (0,0.12) {$z$}; \node[above] at (10.5,0.12) {$g'$}; \node[above] at (11.2,0.12) {$y$}; \node[above] at (11.9,0.12) {$z_i$};
+\draw[<->] (3.9,0.35)--(8.6,0.35) node[midway,above] {window};
+\foreach \a/\b/\t in {0.1/3.1/{$S^{\mathrm{top}}$, ones},3.2/9.8/{$S^{\mathrm{mid}}$},10.3/11.95/{$S^{\mathrm{bot}}$},12.05/13/{$S^{\mathrm{last}}$}}
+ \draw (\a,-0.58)--(\a,-0.68)--(\b,-0.68) node[midway,below] {\t} --(\b,-0.58);
+\end{tikzpicture}
+\caption{The depths of a piece $P(z)$, from the cut seat $z$ to its first level $d$. The ones that belong to the interface below $z$ have depth at most $d-K+t_1$. The seats $g'$, $y$ and $z_i$ and their depths wait until the pieces below are filled.}\label{fig:depths}
+\end{figure}
+
+\subsection{Hosts}
+
+A \emph{host} in a piece is either a set of $L_1+1$ consecutive seats of degree $2$ on a downward path in one window, or a leaf $l$ of $T$ in a window that, with $a$ the seat above $l$ at the first depth and $H$ the last depth of the window, satisfies the hypotheses on $l$ in Lemma~\ref{lem:host}.
+
+\begin{lemma}\label{lem:hosts}
+If $n\ge30KpG_0$, there is $\delta\in\{K,\dots,2K-1\}$ such that at least $G_0$ pieces contain a host.
+\end{lemma}
+
+\begin{proof}
+Let $X=\frac12(K-t_0-3D-28)$. We have $X\ge K/3$, because $K/3\ge Q_3>\kappa>t_0+3D+28$. So $X\ge(L_1+2)(Q_3+2)$ and $\Omega\ge L_1+1$. Let $e$ be the number of leaves of $T$ and $e_0=3pG_0+D^{2K+1}$.
+
+\emph{Case $e\ge e_0$.} At least $3pG_0$ leaves have depth at least $2K+1$. Let $l$ be one of them. When $\delta$ runs through its $K$ values, the distance of $l$ from the last level that is not below $l$ takes each value $0,\dots,K-1$ once. So for at least $\frac\Omega2-1-(D+6)\ge X\ge K/3$ values of $\delta$ the leaf is in the lower half of a window and not in its last $D+6$ depths. Hence for some $\delta$ at least $pG_0$ leaves are in such a position. They are in at least $G_0$ pieces. Let $l$ be such a leaf, and let $a$ be the seat above $l$ at the first depth of the window. At least $\frac\Omega2-D-9\ge X$ seats of the path from $a$ to $l$ have depth at most $\operatorname{depth}(l)-D-8$. If $Q_3$ of them have a child that is not on the path, $l$ is a host. Otherwise these seats leave at most $Q_3$ runs of seats of degree $2$ with together at least $X-Q_3+1>(L_1+1)Q_3$ seats, and one run has at least $L_1+1$ seats.
+
+\emph{Case $e<e_0$.} Take $\delta=K$. There are at most $e-2$ seats of degree at least $3$. So at least $n-2e_0-1$ seats other than the root have degree $2$, and they form at most $2e_0+1$ downward paths. A path with $m$ seats goes through all depths of at least $m/K-4$ windows, since $d_1<2K$. As a piece has at most $p$ seats, at least $G_0$ pieces contain a host if
+\[
+\frac{n-2e_0-1}K-4(2e_0+1)\ge pG_0,\quad\text{that is, if } n\ge K(25pG_0+8D^{2K+1}+4)+6pG_0+2D^{2K+1}+1 .
+\]
+This holds, because $D^{2K+1}\le p$, $G_0>100$ and $K>10$.
+\end{proof}
+
+We fix $\delta$ as in the lemma, choose $G_0$ pieces with a host and one host in each of them. One seat of each host stays empty until the end: the leaf $l$, or the fourth seat of the run.
+
+\subsection{Filling the pieces}
+
+Every piece $P$ gets a normalised $5$-homogeneous set $S(P)$ of $Q_1$ agents, which is divided into $S^{\mathrm{top}}<S^{\mathrm{mid}}<S^{\mathrm{bot}}<S^{\mathrm{last}}$. We say that a set is filled in increasing order if the agents increase from parent to child. The set $S^{\mathrm{bot}}$ has exactly $Q_b$ elements and is divided into an interval $B_0$ and, above it, one interval $I_y$ of $w$ elements for each seat $y$ of $P$ at depth $d-1$.
+\begin{itemize}
+\item In a piece $P(z)$ the seats of depth at most $t_0$ below $z$ are filled by Lemma~\ref{lem:interface}, with ones from the piece above and with twos from $S^{\mathrm{top}}$. The deeper seats down to depth $d-3$ are filled with agents of $S^{\mathrm{mid}}$ in breadth first order. In $P_0$ this holds for all depths up to $d-3$.
+\item The seats of depth $d-2$ get agents of $B_0$ in breadth first order, and every seat $y$ of depth $d-1$ and its children get agents of $I_y$, with the smallest one on $y$.
+\item The seats of depth greater than $d$ get agents of $S^{\mathrm{last}}$ in breadth first order.
+\end{itemize}
+The sizes suffice. A piece has at most $D^{2K-1}$ seats at depths $d-2$ and $d-1$, $w\ge q_1\ge4D(D+2)$, and $D^{2K-1}w+4D(D^{2K-1}+2)\le D^{2K}w=Q_b$. The other three parts need together at most $4D(p+6)$ elements, and $4D(p+6)+Q_b\le8Dp=Q_1$.
+
+We fill the pieces from the top to the bottom. If a piece contains cut seats, its seats at depths $d-2$, $d-1$ and $d$ \emph{wait}, that is, they are filled later, together with the pieces below. All its other seats are filled at once, except the empty seat of a host. Then its \emph{reserve} $S^{\mathrm{bot}}$ is kept. All agents that have no seat and are in no reserve form the \emph{pool}. We begin with $P_0$, for which we choose $S(P_0)$ among all agents. A \emph{step} treats a waiting piece $P$ as follows.
+\begin{itemize}
+\item[(1)] For each seat $y$ of depth $d-1$ that has cut seats $z_1,\dots,z_g$ among its children, $g\le D-1$, choose from the pool disjoint sets $S(P(z_1)),\dots,S(P(z_g))$ of size $Q_1$ by Lemma~\ref{lem:two-sets} with $I=I_y$. Reverse their orders where this is necessary to make them normalised.
+\item[(2)] For each such $y$ choose $E_1(y)\subseteq I_y$ with $q_1$ elements by Lemma~\ref{lem:refine}, such that $(E_1(y),S(P(z_i)))$ is a $5$-homogeneous pair for every $i$.
+\item[(3)] Seat agents of $B_0$ on depth $d-2$. Fill each such $y$, its children, and the first $t_0$ depths below its cut seats by Lemma~\ref{lem:interface}, with $E_1=E_1(y)$ and $E_2^i=S(P(z_i))$, where the twos are taken from $S^{\mathrm{top}}$. Fill the other seats $y$ of depth $d-1$ and their children from $I_y$.
+\item[(4)] Fill the rest of the pieces $P(z_i)$ as described. All agents of $S(P)$ and of the new sets that have no seat and are in no reserve return to the pool.
+\end{itemize}
+In (3) at most $D^{t_0+2}$ agents of $E_1(y)$ are used, so $q_1$ elements suffice.
+
+\begin{lemma}\label{lem:pool}
+Before every step the pool contains at least $G_0$ agents. So all sets in \textup{(1)} can be chosen.
+\end{lemma}
+
+\begin{proof}
+Let $W$ be the number of waiting pieces. Below a cut seat of a waiting piece there are at least $Q^*=2Q_b+2$ seats, and all of them are empty. Each unfilled piece with a host has at least two seats, so at least half of the empty seats below this cut seat are not the chosen empty seats of hosts. Altogether there are at least $G_0+W(Q_b+1)$ empty seats: the $G_0$ chosen seats in hosts, and $Q_b+1$ others below one cut seat of each waiting piece. As many agents have no seat, and at most $WQ_b$ of them are in reserves. So the pool has at least $G_0$ agents. A step takes at most $D^{2K}$ sets of size $Q_1$. Before each choice there are at least $\rho_5(Q_1+4;2^{aw^4})$ agents left, which is enough by Lemmas~\ref{lem:ER} and~\ref{lem:two-sets}.
+\end{proof}
+
+\subsection{The end of the proof}
+
+When there is no waiting piece, exactly $G_0$ seats are empty, one in each chosen host, and $G_0$ agents have no seat. We seat them one after the other by Lemmas~\ref{lem:host} and~\ref{lem:run}. We check the hypotheses. A seat at distance at most $3$ from a window between $d_j$ and $d_{j+1}$ has a depth between $d_j+t_0-1$ and $d_{j+1}-5$. As $t_1=t_0-3$, it carries no one of an interface below $d_j$. So the seats of $\mathrm{Reg}$ and all seats at distance at most $3$ from it carry agents of one set $S(P)$, which increase from parent to child. On the depths from one above the window to three below it, they are filled in breadth first order. The same holds for a run. Different hosts are in different pieces, and an edge that sees a rearranged seat of a host sees no other host.
+
+We show that the final assignment is stable. The edges that see a seat of $\mathrm{Reg}$ for a chosen host, and the edges between two seats of a chosen run, do not block by Lemmas~\ref{lem:host} and~\ref{lem:run}. Consider the other edges. At a run they see only the first two or the last two seats, whose agents have not been moved.
+
+(i) Edges inside $T_z$ for a cut seat $z$ that see a one of the interface at $z$: all seats that they see have depth at most $t_1+3=t_0$ below $z$. So they see only agents of the pair $(E_1(y),S(P(z)))$, and they do not block by Lemma~\ref{lem:interface}.
+
+(ii) All other edges $uv$, $u$ the parent of $v$. We claim that they see only agents of one set $S(P)$, and that the agents increase from $u$ to $v$ and from $v$ to its children. Then $uv$ does not block by Lemma~\ref{lem:mono}. Let $P$ be the piece of $v$. As $uv$ sees no one of an interface above it, all agents that it sees above depth $d-2$ are in $S^{\mathrm{top}}\cup S^{\mathrm{mid}}$. They increase from parent to child by Lemma~\ref{lem:interface} and by the breadth first order. The agents of $B_0$ on depth $d-2$ are larger, and those of the intervals $I_y$ are larger than all of $B_0$. In $I_y$ the agent on $y$ is smaller than those on its children. This holds in $E_1(y)$, too, where $y$ and its children belong to the main component. If a child $z$ of $y$ is a cut seat, the children of $z$ are ones of the main component. So they carry agents of $E_1(y)\subseteq S(P)$ that are larger than that on $z$. All other seats below depth $d$ in $P$ carry agents of $S^{\mathrm{last}}$ in breadth first order. This proves the claim.
+
+This completes the proof of Theorem~\ref{thm:real}, up to the estimate of the constants in Appendix~\ref{sec:const}.\qed
+
+For $D=2$ the theorem contains Theorem~A(b) of~\cite{Pe26} and the part of its Theorem~A(a) on paths, for which no explicit bound was given.
+
+\section{Limits and complements for real scores}\label{sec:limits}
+
+Let $N^*(D)$ be the least number $N\ge3$ such that every tree with maximum degree at most $D$ and at least $N$ seats has a stable assignment for every profile of real scores. By Theorem~\ref{thm:real}, $N^*(D)\le \tw_9(2^{15}D^6)$.
+
+\subsection{Trees without a stable assignment}
+
+A star is the simplest case. For three seats, that is, a path, an instance is known from Wilczynski~\cite[Proposition~2]{Wi23} and Berriaud et al.~\cite[Theorem~12]{BCW}.
+
+\begin{proposition}\label{prop:star}
+For every $n\ge3$ the star with $n$ seats has a profile with scores in $\{-1,0,1\}$ without a stable assignment.
+\end{proposition}
+
+\begin{proof}
+The agents are the residues modulo $n$. Let $s_x(x+1)=1$ and $s_x(x-1)=-1$, and let all other scores be $0$. Let $x$ be in the centre and let $y=x+1$, which is on a leaf. After an exchange $x$ has only the neighbour $y$. So its gain is $0-(s_x(N)-s_x(y))=1$, where $N$ is the set of all other agents and $s_x(N)=0$. The gain of $y$ is $s_y(N')$ for the set $N'$ of all agents except $x$ and $y$. This is $0-s_y(x)=1$.
+\end{proof}
+
+The next proposition uses a set of integers with different sums, a Sidon set. We know of no earlier use of such sets for swap stability.
+
+\begin{proposition}\label{prop:L}
+Let $k\ge0$ and $r=4k+1$, and let $S$ be a set of $r$ integers in $[1,M]$ such that all sums $s+s'$ with $s,s'\in S$, $s\le s'$, are different. Let $n>2M$ and $n>(k+1)r+1$. Then every tree $T$ with $n$ seats that has a seat $v$ of degree $n-1-k$ has a profile with two score values and without a stable assignment.
+\end{proposition}
+
+\begin{proof}
+The agents are the residues modulo $n$. Agent $x$ gives the score $n-1-r$ to the $r$ agents $x+s$, $s\in S$, and we say that $x$ \emph{likes} them. It gives the score $-r$ to all others. So its scores add up to $0$. As $0<s+s'\le2M<n$, no two agents like each other, and two sums $s+s'$ are congruent only if they are equal.
+
+Let an assignment be given with $x$ on $v$. Let $W$ be the set of the $k$ agents that are neither on $v$ nor on $N(v)$, and let $Y'$ be the set of the agents on neighbours of $v$ that are not leaves. Then $|Y'|\le k$, because behind each such neighbour there is an agent of $W$. For $w\in W$ there are at most two $s\in S$ such that $x+s$ likes $w$, since $s+s'\equiv w-x$ determines $\{s,s'\}$. So of the $4k+1$ agents that $x$ likes, at most $2k$ like an agent of $W$, and at most $2k$ are in $W\cup Y'$. Let $y$ be one of the others. It is on a leaf at $v$, it does not like $x$, and it likes no agent of $W$. If $x$ and $y$ exchange seats, the gain of $x$ is
+\[
+-s_x(N(v)-y)=s_x(W)+s_x(y)\ge-kr+(n-1-r)>0,
+\]
+where $y$ also denotes its seat, and the gain of $y$ is $s_y(N(v)-y)=-s_y(W)-s_y(x)=kr+r>0$. So the edge blocks.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+For every $D\ge2$ we have $N^*(D)\ge D+2+\lfloor\sqrt D/17\rfloor$. Moreover, $N^*(3)\ge8$, $N^*(4)\ge10$ and $N^*(5)\ge10$.
+\end{theorem}
+
+\begin{proof}
+Let $k=\lfloor\sqrt D/17\rfloor$. We show that a tree with maximum degree $D$ and $D+1+k$ seats has a profile without a stable assignment. For $k=0$ take $S=\{1\}$ and the star in Proposition~\ref{prop:L}; here $n=D+1\ge3$.
+
+Let $k\ge1$, so $D\ge289k^2$. By Bertrand's postulate there is a prime $q$ with $4k+1<q<8k+2$. The $q-1\ge4k+1$ numbers $2qi+(i^2\bmod q)$, $1\le i<q$, are less than $2q^2$, and Erd\H{o}s and Tur\'an~\cite[Section~I]{ET} proved that all sums of two of them are different. Let $S$ consist of $4k+1$ of these numbers, and $M=2q^2$. With $n=D+1+k$ we have $n>4q^2$: for $k=1$ this is $n\ge291>196$, and for $k\ge2$ we have $289k^2+k+1>4(8k+1)^2$. The condition $n>(k+1)(4k+1)+1$ holds, too. Let $T$ have a seat $v$ with $D$ neighbours, $k$ of which have one further leaf each. Its maximum degree is $D$, and $\deg v=n-1-k$.
+
+The bounds for $D=3,4,5$ follow from the profiles with $7$, $9$ and $9$ seats in Table~\ref{tab:spiders}.
+\end{proof}
+
+A \emph{spider} with legs $\ell_1,\dots,\ell_m$ consists of a centre and $m$ paths with $\ell_1,\dots,\ell_m$ seats, each joined to the centre by an edge at one end. A star has all $\ell_i=1$. A profile on the residues modulo $n$ is \emph{circulant} if $s_x(y)=f(y-x)$ for a function $f$.
+
+\begin{proposition}\label{prop:spiders}
+The circulant profiles of Table~\ref{tab:spiders} have no stable assignment on the spiders named there.
+\end{proposition}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rll@{\qquad}rll@{}}
+\hline
+$n$ & legs & $f(1),\dots,f(n-1)$ & $n$ & legs & $f(1),\dots,f(n-1)$\\
+\hline
+$6$ & $2,1,1,1$ & $4,1,1,-4,-4$ & $7$ & $2,2,2$ & $1,1,4,-1,-1,-4$\\
+$6$ & $2,2,1$ & $-1,4,-1,-4,-1$ & $8$ & $2,2,1,1,1$ & $4,-1,-1,-1,-1,-1,-4$\\
+$7$ & $2,1,1,1,1$ & $4,1,-1,0,-4,-4$ & $9$ & $2,2,2,2$ & $4,-4,-1,4,-4,-4,1,-4$\\
+$7$ & $2,2,1,1$ & $4,4,-4,1,-4,-4$ & $9$ & $2,2,2,1,1$ & $4,-1,-1,-1,-1,-1,-1,-4$\\
+\hline
+\end{tabular}
+\caption{Circulant profiles without a stable assignment.}\label{tab:spiders}
+\end{table}
+
+This is checked by going through all assignments. The table is a list of trees that fail together with the stars, not a classification. If the scores are only $-1$, $0$ and $1$, the small cases can be decided completely.
+
+\begin{proposition}\label{prop:signed}
+Let the scores be in $\{-1,0,1\}$. Among the trees with $4$, $5$ and $6$ seats exactly the stars have a profile without a stable assignment. Among the trees with $7$ seats these are exactly the star and the spider with legs $2,2,1,1$.
+\end{proposition}
+
+For the spider the circulant profile with $f(1),\dots,f(6)=1,1,-1,1,-1,-1$ has no stable assignment.
+
+\begin{proposition}\label{prop:013}
+Let the scores be in $\{0,1,3\}$. Then every tree with at most $9$ seats has a stable assignment for every profile.
+\end{proposition}
+
+For at most $8$ seats this holds for all non-negative scores~\cite[Proposition~9.2]{Pe26}. Propositions~\ref{prop:signed} and~\ref{prop:013} are proved by computation, see Section~\ref{sec:comp}.
+
+\subsection{Algorithms and queries}
+
+The proof of Theorem~\ref{thm:real} is constructive. In the next theorem the tree is given by adjacency lists, the scores are given by an oracle that answers a \emph{query} $(x,y)$ with the real number $s_x(y)$, and additions, subtractions and comparisons of real numbers and operations with indices have unit cost.
+
+\begin{theorem}\label{thm:algo}
+For every $D\ge2$ there is an algorithm that finds, for every tree with maximum degree at most $D$ and $n\ge N(D)$ seats and every profile of real scores, a stable assignment with $O(n)$ queries, $O(n)$ additions, subtractions and comparisons of scores, and $O(n)$ operations with indices.
+\end{theorem}
+
+\begin{proof}
+All constants of Section~\ref{sec:assembly} and one pair $(c,h)$ for each solvable system in Lemma~\ref{lem:weights} are computed once. Breadth first search gives the depths and the sizes $|T_z|$. For each of the $K$ values of $\delta$ one pass gives the cut seats and the pieces. A piece has at most $p$ seats, so a host in it is found by a bounded search. By Lemma~\ref{lem:hosts} some $\delta$ is suitable. This takes $O(n)$ index operations.
+
+The pool is a stack of agents. To choose a set $S(P(z))$ we take a bounded number of agents from the stack, ask for all scores among them and between them and $I_y$, find the set by trying all subsets, and put the other agents back. Being $5$-homogeneous is a statement on the signs of finitely many combinations of these scores. A step for a waiting piece treats at most $D^{2K}$ cut seats, so it needs a bounded number of queries, additions and comparisons. There are at most $n$ steps.
+
+In Lemma~\ref{lem:label} the tree $T_z$ can have order $n$ seats. But every labelling with the largest value of $\Phi$ has ones only at depth at most $t_1$. The values of $\Phi$ for labellings with this property differ only by terms at seats of depth at most $t_1+1$. So it is enough to compare a bounded number of labellings on a bounded set of seats, and no score is used here. Cutting off changes only ones. The fillings of Lemma~\ref{lem:interface} sort a bounded number of seats, and the breadth first fillings of a piece sort at most $p$ seats.
+
+At the end there are $G_0$ guests. Each of them needs a rearrangement in one piece after a bounded search in Lemma~\ref{lem:host} or Lemma~\ref{lem:run}.
+\end{proof}
+
+The constants are of Ramsey type, and the algorithm is not practical. For friendship graphs on cycles and paths Aziz et al. have algorithms with $O(n^3)$ steps~\cite[Theorems~2 and~3]{ALSV}. Algorithms with few queries for the different task to test whether a given partition in a graphical hedonic game is stable are due to Fichtenberger and Rey~\cite{FR}. For fixed $D$ linearly many of the $n(n-1)$ scores suffice, and this order is necessary.
+
+\begin{proposition}\label{prop:queries}
+Let $n\ge3$. Every deterministic algorithm that returns a stable assignment for every real profile that has one asks, on every tree with $n$ seats and maximum degree $D$, at least $(n-1)/D$ queries for some profile.
+\end{proposition}
+
+\begin{proof}
+Answer all queries with $0$. If all scores are $0$, every assignment is stable. So the algorithm returns an assignment. An agent sits on at most $D$ edges. If there were fewer than $(n-1)/D$ queries, there would be an edge $uv$ with agents $x$ on $u$ and $y$ on $v$ such that no query $(x,\cdot)$ and no query $(y,\cdot)$ has been asked. The sets $N(u)-v$ and $N(v)-u$ are disjoint and not both empty. So we can choose the scores of $x$ and of $y$ such that both gain on $uv$, and leave all other scores $0$. The answers of the oracle are the same, but the returned assignment is not stable. The changed profile has a stable assignment: seat $x$ and $y$ on two seats that are not adjacent. Then no edge blocks, since all other agents have only scores $0$. This is a contradiction.
+\end{proof}
+
+For comparison, stable marriages with $n$ women and $n$ men need of the order of $n^2$ queries, by a theorem of Gonczarowski, Nisan, Ostrovsky and Rosenbaum~\cite{GNOR}.
+
+\subsection{Few score values}
+
+\begin{theorem}\label{thm:values}
+Let $D\ge2$ and let $V$ be a set of $q\ge2$ real numbers. Every tree with maximum degree at most $D$ and $n\ge \tw_3(2^9D^6\log(2q))$ seats has a stable assignment for every profile with scores in $V$.
+\end{theorem}
+
+\begin{proof}
+We use the proof of Theorem~\ref{thm:real} with sets in which not only signs but the scores themselves are fixed by the order. Consider a set $S_1$ such that the pair $(s_x(y),s_y(x))$ is the same for all $x<y$ in $S_1$, or two such sets $S_1,S_2$ such that also $(s_x(y),s_y(x))$ is the same for all $x\in S_1$, $y\in S_2$. Then all sums in Section~\ref{sec:hom} depend only on order types, without any condition on the distances. In particular the pair is $5$-homogeneous, and all functions $v=s_x$ on classes are constant. Only the following numbers have to be changed.
+
+\emph{Lemma~\ref{lem:one-agent}.} Among $q^2m$ agents there are $m$ for which $(s_a(r),s_r(a))$ is the same. So $Q_3=4D(D^3+2)q^2+2D+9$ is enough. We take $K=3(L_1+2)(Q_3+2)+3t_0+9D+84$. Then $K/3\ge t_0+3D+28$, and Lemma~\ref{lem:hosts} holds.
+
+\emph{Lemma~\ref{lem:refine}.} If $s_a(b)$ and $s_b(a)$ do not depend on $b\in S_i'$, for all $a\in I$ and $i\le g$, there are at most $q^{2(D-1)}$ possible lists of these numbers for an agent $a$. So $w=q^{2(D-1)}q_1$ is enough.
+
+\emph{Lemma~\ref{lem:two-sets}.} Colour $\{b_1<b_2\}$ in the pool by $(s_{b_1}(b_2),s_{b_2}(b_1))$ and all $s_a(b_1)$, $s_{b_1}(a)$, $a\in I$. There are $\gamma=q^{2w+2}$ colours. In a set of $Q_1+1$ agents with one colour we drop the last one. By Lemma~\ref{lem:ER} it is enough that the pool contains $\gamma^{\gamma(Q_1+1)}$ agents. So we put $G_0=\gamma^{\gamma(Q_1+1)}+D^{2K}Q_1$, with $Q_b$, $Q^*$, $p$ and $Q_1$ as in \eqref{eq:const}.
+
+The proof gives a stable assignment for $n\ge30KpG_0$. This number is estimated in Appendix~\ref{sec:const}.
+\end{proof}
+
+\section{Computations}\label{sec:comp}
+
+\paragraph{Trees with at most $25$ seats.} Whether a tree satisfies the hypothesis of Theorem~\ref{thm:row1}, or has a structure as in Theorem~\ref{thm:critical} whose branches satisfy the hypothesis of Theorem~\ref{thm:row1}, is a finite question on the tree alone. Two programs of different design answered it for all trees that are needed.
+
+The first program lists the trees $I$ that can be inner trees. It grows them by adding one leaf at a time, and removes isomorphic copies by a canonical form. A tree $I$ is the inner tree of a tree with $n$ seats if and only if $|I|$ plus the number of leaves of $I$ is at most $n$. For every $I$ for which Theorem~\ref{thm:row1} does not apply, the remaining $n-|I|$ seats are distributed as leaves in all ways up to isomorphism, with at least one at each leaf of $I$. The second program lists all trees with $n$ vertices. It builds them from their centroid and a multiset of rooted trees. The numbers of trees are those in the first row of Table~\ref{tab:count}, and they agree with the known numbers of trees.
+
+For each tree that is not covered by Theorem~\ref{thm:row1}, both programs search through all roots, all sets $D(v)$ and all sets of critical edges. It remains to find the order in condition (3) of Theorem~\ref{thm:critical}. For a critical edge $ux$ condition (3) is a bound on the sum of $d(v)$ over the seats $v$ before $x$. So the question is whether jobs with processing times $d(v)$ can be ordered, subject to precedence constraints, such that some of them meet deadlines. The second program uses the rule to place, from the end to the beginning, among the possible last chains one with the latest deadline. The two programs found the same numbers, which are given in Table~\ref{tab:count}. If only trees whose inner tree is a path are admitted as known trees and branches, and $i(T)-1$ is used for $i^*(T)$, both programs leave one tree with $10$ seats, three trees with $11$ seats and $536$ trees with $15$ seats open. So the search does distinguish trees.
+
+\paragraph{Score values in small sets.} For Propositions~\ref{prop:signed} and~\ref{prop:013} the question whether a tree has a profile without a stable assignment was translated into a satisfiability problem. The variables describe the scores. For every assignment, up to automorphisms of the tree, there is a clause that says that one of its edges blocks. If the formula has no solution, every profile has a stable assignment. For Proposition~\ref{prop:signed} one program includes all assignments from the beginning and uses a constraint solver with linear inequalities. The other one translates the inequalities between sums of signed scores into clauses and uses a satisfiability solver. For Proposition~\ref{prop:013} assignments are added one after the other: the solver proposes a profile, stable assignments for it are found by search, and their clauses are added, until the formula has no solution. This was done by two programs that share no code.
+
+\paragraph{Verification.} The profiles of Table~\ref{tab:spiders} and the profile given after Proposition~\ref{prop:signed} were checked with all $n!$ assignments by a program that uses no solver. The twelve swaps of Example~\ref{ex:cycle} were checked in the same way. The results in Propositions~\ref{prop:signed} and~\ref{prop:013} that every profile has a stable assignment depend on the correctness of the solvers. We did not produce certificates that can be checked without a solver.
+
+\paragraph{Formalization.} The following statements are formalized in Lean~4 with the library Mathlib. Seat graphs are finite simple graphs and trees are trees in the sense of Mathlib. Blocking is defined by the utilities before and after the exchange. No step of these proofs is left as a hypothesis, and they use only the standard axioms of Lean.
+\begin{center}\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+\hline
+statement&name in Lean\\
+\hline
+Proposition~\ref{prop:outdeg}&\texttt{stable\_of\_outdegree\_le\_one}\\
+Lemma~\ref{lem:acyclic}&\texttt{stable\_of\_acyclic\_set}\\
+Lemma~\ref{lem:split}&\texttt{sparse\_acyclic\_subset}\\
+Corollary~\ref{cor:decreasing}&\texttt{stable\_of\_decreasing\_degrees}\\
+Corollary~\ref{cor:separating}&\texttt{stable\_of\_separating\_seat}\\
+Proposition~\ref{prop:bounded}(a)&\texttt{bounded\_gain\_assignment}, \texttt{bounded\_gain\_assignment\_binary}\\
+Proposition~\ref{prop:classes}&\texttt{two\_class\_swaps\_end}\\
+Proposition~\ref{prop:star}&\texttt{star\_unstable\_profile}\\
+$N^*(3)\ge8$ in Theorem~\ref{thm:lower}&\texttt{spider\_seven\_seats\_unstable}\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+Does every friendship graph have a stable assignment on every tree?
+\end{question}
+
+We know no tree and no friendship graph without a stable assignment. In Theorem~\ref{thm:row1} the agents on the leaves are prescribed. In Theorem~\ref{thm:many} and Theorem~\ref{thm:critical} they are free.
+
+\begin{question}
+Does every friendship graph have a stable assignment on every tree with prescribed agents on the leaves?
+\end{question}
+
+For non-negative scores we have neither a proof nor a counterexample. The next question was already asked in~\cite{Pe26}.
+
+\begin{question}
+Does every profile of non-negative scores have a stable assignment on every tree?
+\end{question}
+
+For real scores the stars and the trees of Theorem~\ref{thm:lower} fail. The gap between the bounds for $N^*(D)$ is large.
+
+\begin{question}
+What is the order of growth of $N^*(D)$? Is $N^*(D)$ bounded by a polynomial in $D$?
+\end{question}
+
+\begin{question}
+Which trees have a profile of real scores without a stable assignment? By Theorem~\textup{\ref{thm:real}} there are only finitely many of them for each maximum degree.
+\end{question}
+
+The paper that introduced the question~\cite{ALSV} also asks about grids.
+
+\begin{question}
+Does every friendship graph have a stable assignment on every grid?
+\end{question}
+
+\appendix
+\section{The constants}\label{sec:const}
+
+We prove $30KpG_0\le \tw_9(2^{15}D^6)$ for the constants of Section~\ref{sec:assembly} and the corresponding estimate for Theorem~\ref{thm:values}. Recall
+\[
+a=8(4D+3)^4,\quad\kappa=2^a,\quad t_0=4C+5,\quad Q_3=\rho_4(4D(D^3+2)+3;\kappa)+2D+9,\quad L_1=2^{219}+6,
+\]
+and \eqref{eq:const}. From the definition of $C$ we get $t_0=32D^5+48D^4-8D^3-20D^2-8D+9\le56D^5$.
+
+\begin{lemma}\label{lem:towers}
+Let $A\ge1$ and $m\ge1$ be integers and $B=mA2^A\ge2$. Then $\rho_3(m;2^A)\le \tw_2(3B)$, $\rho_4(m;2^A)\le \tw_3(4B)$ and $\rho_5(m;2^A)\le \tw_4(5B)$.
+\end{lemma}
+
+\begin{proof}
+We have $\rho_2(m;2^A)=2^B$ and $A\le2^B$. So $\log\rho_3=A2^{2B}\le2^{3B}$. Next, $\log\rho_4=A\rho_3^3$, and $\log(A\rho_3^3)\le B+3\cdot2^{3B}\le2^{4B}$. Finally $\log\rho_5=A\rho_4^4$, and $\log(A\rho_4^4)\le B+4\tw_2(4B)\le \tw_2(5B)$.
+\end{proof}
+
+Put $P=2^{14}D^6$. Table~\ref{tab:const} lists the bounds.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\hline
+constant & use & bound\\
+\hline
+$Q_3$ & seats with a child off the path, Lemma~\ref{lem:host} & $\tw_4(2a)+2D+9$\\
+$K$ & distance of two levels & $\tw_4(3a)\le \tw_4(P/2)$\\
+$w$ & size of an interval $I_y$ & $\tw_4(P)$\\
+$Q_1$ & size of a set $S(P)$ & $\tw_5(P)-4$\\
+$\rho_5(Q_1+4;2^{aw^4})$ & choice of a set $S(P)$ & $\tw_9(P+1)$\\
+$30KpG_0$ & number of seats & $\tw_9(P+2)$\\
+\hline
+\end{tabular}
+\caption{Upper bounds for the constants, $P=2^{14}D^6$.}\label{tab:const}
+\end{table}
+
+(1) \emph{$Q_3$ and $K$.} Let $m=4D^4+8D+3$ and $B=ma2^a$. As $m\le a$ and $4a^2\le2^a$, because $a\ge8\cdot11^4$, we have $4B\le2^{2a}$. So $\rho_4(m;\kappa)\le \tw_3(2^{2a})=\tw_4(2a)$. Hence $K\le2^{222}(\tw_4(2a)+2D+11)\le \tw_4(3a)$. As $4D+3\le5.5D$, we have $3a\le24\cdot5.5^4D^4<21963D^4\le P/2$.
+
+(2) \emph{$w$.} Here the number of colours is $2^A$ with $A=4(D-1)a$, and $q_1+3\le D^{t_0+7}$. For $B=(q_1+3)A2^A$ we get $\log(4B)\le2+(t_0+7)\log D+\log A+A$. We have $A\le32\cdot5.5^4D^5<29283D^5\le14642D^6$ and $\log D<0.54D$, so $(t_0+7)\log D<30.3D^6+3.8D$. The sum is less than $2^{14}D^6=P$. So $w\le \tw_3(2^P)=\tw_4(P)$.
+
+(3) \emph{$Q_1$.} We have $Q_1=8D^{2K+2}(2D^{2K}w+2)\le32D^{4K+2}w$, so $\log(Q_1+4)\le6+(4K+2)\log D+\tw_3(P)\le \tw_4(P)$.
+
+(4) \emph{The Ramsey number.} Let $A'=aw^4$ and $B'=(Q_1+4)A'2^{A'}$. Then
+\[
+\log(5B')\le3+\tw_4(P)+2aw^4\le3+\tw_4(P)+2a\cdot2^{4\tw_3(P)}\le2^{\tw_3(P+1)},
+\]
+because $\tw_3(P+1)=2^{\tw_2(P)^2}$ is larger than $5\tw_3(P)+a$. So $5B'\le \tw_5(P+1)$ and $\rho_5(Q_1+4;2^{A'})\le \tw_4(5B')\le \tw_9(P+1)$.
+
+(5) \emph{The result.} Let $R$ be the Ramsey number in (4). Then $30KpG_0=30Kp(R+D^{2K}Q_1)\le R^2\le \tw_9(P+2)\le \tw_9(2^{15}D^6)$. This completes the proof of Theorem~\ref{thm:real}.
+
+(6) \emph{Theorem~\ref{thm:values}.} Let $P'=2^9D^6\log(2q)$, so $P'\ge2^{15}$. The constants of its proof satisfy $K\le2^{220}q^2D^8$ and $\log w\le2D\log q+(t_0+7)\log D\le2D\log q+31D^6+7D$. So $\log\log\gamma=\log((2w+2)\log q)\le P'-2$. Also $\log(Q_1+1)\le8K\log D+\log w+7$, and the logarithm of this is at most $225+2\log q+9\log D\le P'-2$. For $R=\gamma^{\gamma(Q_1+1)}$ we get
+\[
+\log\log R=\log\log\gamma+\log\gamma+\log(Q_1+1)\le P'+2^{P'-1}\le2^{P'}-1 .
+\]
+Hence $30KpG_0\le R^2\le \tw_3(P')$.\qed
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/ue05} in the folder \texttt{followup}, contains the two programs that count the trees of Table~\ref{tab:count}, with the variant in which only trees with a path as inner tree are known, the programs that decide Propositions~\ref{prop:signed} and~\ref{prop:013}, the profiles of Table~\ref{tab:spiders}, the profile given after Proposition~\ref{prop:signed} and the data of Example~\ref{ex:cycle}, a program that checks them by direct enumeration, control cases in which the checks must fail, and the Lean~4 formalization described in Section~\ref{sec:comp}. When a search with a solver finds a profile without a stable assignment, the program prints it and checks it by direct enumeration.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{ALSV} H.~Aziz, G.~Lisowski, M.~Suzuki, J.~Vollen, Neighborhood stability in assignments on graphs, in: Web and Internet Economics, Lecture Notes in Computer Science, Springer, 2026, pp.~219--235, \url{https://doi.org/10.1007/978-3-032-18660-7_11}. Quoted and cited by the numbering of the PDF of the preprint arXiv:2407.05240v1.
+
+\bibitem{BCW} D.~Berriaud, A.~Constantinescu, R.~Wattenhofer, Stable dinner party seating arrangements, in: Web and Internet Economics, Lecture Notes in Computer Science, Springer, 2023, pp.~3--20, \url{https://doi.org/10.1007/978-3-031-48974-7_1}. Cited by the numbering of arXiv:2305.09549v2.
+
+\bibitem{BBLM} D.~Bil\`o, V.~Bil\`o, P.~Lenzner, L.~Molitor, Topological influence and locality in swap Schelling games, Autonomous Agents and Multi-Agent Systems 36(2) (2022), 47, \url{https://doi.org/10.1007/s10458-022-09573-7}.
+
+\bibitem{BHJ25} H.~L.~Bodlaender, T.~Hanaka, L.~Jaffke, H.~Ono, Y.~Otachi, T.~C.~van der Zanden, Hedonic seat arrangement problems, Autonomous Agents and Multi-Agent Systems 39(2) (2025), 33, \url{https://doi.org/10.1007/s10458-025-09711-x}.
+
+\bibitem{BM} B.~Bukh, J.~Matou\v{s}ek, Erd\H{o}s--Szekeres-type statements: Ramsey function and decidability in dimension~$1$, Duke Mathematical Journal 163(12) (2014), 2243--2270, \url{https://doi.org/10.1215/00127094-2785915}. Cited by the numbering of arXiv:1207.0705v2.
+
+\bibitem{CLM} A.~Chauhan, P.~Lenzner, L.~Molitor, Schelling segregation with strategic agents, in: Algorithmic Game Theory, Lecture Notes in Computer Science, Springer, 2018, pp.~137--149, \url{https://doi.org/10.1007/978-3-319-99660-8_13}. Cited by the numbering of arXiv:1806.08713.
+
+\bibitem{DEG} A.~Deligkas, E.~Eiben, T.-L.~Goldsmith, D.~Knop, \v{S}.~Schierreich, Stability in distance preservation games on graphs, in: Proceedings of the 25th International Conference on Autonomous Agents and Multiagent Systems (AAMAS), 2026, \url{https://doi.org/10.65109/igtg2329}. Cited by the numbering of arXiv:2602.15784v2.
+
+\bibitem{ER} P.~Erd\H{o}s, R.~Rado, Combinatorial theorems on classifications of subsets of a given set, Proceedings of the London Mathematical Society s3-2 (1952), 417--439, \url{https://doi.org/10.1112/plms/s3-2.1.417}.
+
+\bibitem{ET} P.~Erd\H{o}s, P.~Tur\'an, On a problem of Sidon in additive number theory, and on some related problems, Journal of the London Mathematical Society s1-16 (1941), 212--215, \url{https://doi.org/10.1112/jlms/s1-16.4.212}.
+
+\bibitem{FR} H.~Fichtenberger, A.~Rey, Testing stability properties in graphical hedonic games, Autonomous Agents and Multi-Agent Systems 35(2) (2021), 26, \url{https://doi.org/10.1007/s10458-021-09505-x}.
+
+\bibitem{GNOR} Y.~A.~Gonczarowski, N.~Nisan, R.~Ostrovsky, W.~Rosenbaum, A stable marriage requires communication, Games and Economic Behavior 118 (2019), 626--647, \url{https://doi.org/10.1016/j.geb.2018.10.013}.
+
+\bibitem{LNOX} Y.~Li, L.~Narayanan, J.~Opatrny, Y.~T.~Xu, Diversity-seeking swap games in networks, preprint, arXiv:2502.13375v1, 2025.
+
+\bibitem{MS} S.~Massand, S.~Simon, Graphical one-sided markets, in: Proceedings of the Twenty-Eighth International Joint Conference on Artificial Intelligence (IJCAI), 2019, pp.~492--498, \url{https://doi.org/10.24963/ijcai.2019/70}. Cited by the numbering of arXiv:1911.06757.
+
+\bibitem{MSM} S.~Moran, M.~Snir, U.~Manber, Applications of Ramsey's theorem to decision tree complexity, Journal of the ACM 32(4) (1985), 938--949, \url{https://doi.org/10.1145/4221.4259}.
+
+\bibitem{Pe26} B.~Pej\'o, Neighbourhood stable seating on a path: at most $22$ agents, or sufficiently many, preprint, hexagon:2612.07065v1, 2026, \url{https://hexagonmath.org/2612.07065}.
+
+\bibitem{Ra30} F.~P.~Ramsey, On a problem of formal logic, Proceedings of the London Mathematical Society s2-30 (1930), 264--286, \url{https://doi.org/10.1112/plms/s2-30.1.264}.
+
+\bibitem{Ros} D.~A.~Rosenthal, The classification of the order indiscernibles of real closed fields and other theories, PhD thesis, University of Wisconsin--Madison, 1981, \url{https://www.borisbukh.org/rosenthal_thesis.pdf}.
+
+\bibitem{RosJ} D.~Rosenthal, The order indiscernibles of divisible ordered abelian groups, Journal of Symbolic Logic 49(1) (1984), 151--160, \url{https://doi.org/10.2307/2274098}.
+
+\bibitem{Schrijver} A.~Schrijver, Theory of Linear and Integer Programming, Wiley, Chichester, 1986.
+
+\bibitem{Wi23} A.~Wilczynski, Ordinal hedonic seat arrangement under restricted preference domains: swap stability and popularity, in: Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI), 2023, pp.~2906--2914, \url{https://doi.org/10.24963/ijcai.2023/324}.
+
+\end{thebibliography}}
+
+\end{document}

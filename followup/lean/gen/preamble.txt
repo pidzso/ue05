@@ -1,0 +1,83 @@
+namespace UE05Followup
+
+open Finset
+
+section model
+
+variable {V A R : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+
+/-- The utility of agent `x` in the assignment `π` (seats to agents): the sum of its scores for the
+agents on the seats adjacent to its own seat `π.symm x`. -/
+def utility [AddCommMonoid R] (s : A → A → R) (π : V ≃ A) (x : A) : R :=
+  ∑ w ∈ G.neighborFinset (π.symm x), s x (π w)
+
+/-- The assignment after the agents on the seats `u` and `v` have changed places. -/
+def exchange (π : V ≃ A) (u v : V) : V ≃ A := (Equiv.swap u v).trans π
+
+/-- The agents on the adjacent seats `u` and `v` both gain strictly when they change places. -/
+def Blocks [AddCommMonoid R] [LT R] (s : A → A → R) (π : V ≃ A) (u v : V) : Prop :=
+  G.Adj u v ∧ utility G s π (π u) < utility G s (exchange π u v) (π u) ∧
+    utility G s π (π v) < utility G s (exchange π u v) (π v)
+
+/-- No edge blocks. -/
+def Stable [AddCommMonoid R] [LT R] (s : A → A → R) (π : V ≃ A) : Prop :=
+  ∀ u v, ¬ Blocks G s π u v
+
+/-- The scores of `x` for the agents on the neighbours of the seat `v`, the seat `u` left out. -/
+def others [AddCommMonoid R] (s : A → A → R) (π : V ≃ A) (x : A) (v u : V) : R :=
+  ∑ w ∈ (G.neighborFinset v).erase u, s x (π w)
+
+omit [Fintype V] in
+theorem exchange_apply_of_ne (π : V ≃ A) {u v w : V} (hu : w ≠ u) (hv : w ≠ v) :
+    exchange π u v w = π w := by simp [exchange, Equiv.swap_apply_of_ne_of_ne hu hv]
+
+omit [Fintype V] in
+@[simp] theorem exchange_left (π : V ≃ A) (u v : V) : exchange π u v u = π v := by simp [exchange]
+omit [Fintype V] in
+@[simp] theorem exchange_right (π : V ≃ A) (u v : V) : exchange π u v v = π u := by simp [exchange]
+
+omit [Fintype V] in
+theorem exchange_comm (π : V ≃ A) (u v : V) : exchange π u v = exchange π v u := by
+  simp [exchange, Equiv.swap_comm]
+
+variable {G}
+
+omit [DecidableEq V] in
+theorem utility_eq [AddCommMonoid R] (s : A → A → R) (π : V ≃ A) {x : A} {v : V}
+    (h : π.symm x = v) : utility G s π x = ∑ w ∈ G.neighborFinset v, s x (π w) := by
+  subst h; rfl
+
+theorem utility_before [AddCommMonoid R] (s : A → A → R) (π : V ≃ A) {u v : V} (h : G.Adj u v) :
+    utility G s π (π u) = s (π u) (π v) + others G s π (π u) u v := by
+  have hv : v ∈ G.neighborFinset u := by simpa using h
+  rw [utility_eq s π (π.symm_apply_apply u), others]
+  exact (Finset.add_sum_erase _ (fun w => s (π u) (π w)) hv).symm
+
+theorem utility_after [AddCommMonoid R] (s : A → A → R) (π : V ≃ A) {u v : V} (h : G.Adj u v) :
+    utility G s (exchange π u v) (π u) = s (π u) (π v) + others G s π (π u) v u := by
+  have hu : u ∈ G.neighborFinset v := by simpa using h.symm
+  have hs : (exchange π u v).symm (π u) = v := by
+    rw [Equiv.symm_apply_eq, exchange_right]
+  rw [utility_eq s _ hs, others, ← Finset.add_sum_erase _ _ hu, exchange_left]
+  congr 1
+  refine Finset.sum_congr rfl fun w hw => ?_
+  rw [Finset.mem_erase, SimpleGraph.mem_neighborFinset] at hw
+  rw [exchange_apply_of_ne π hw.1 hw.2.ne']
+
+/-- The form of blocking used in the proofs; it holds in every graph, because a common neighbour
+of the two seats stays where it is. -/
+theorem blocks_iff [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] (s : A → A → R)
+    (π : V ≃ A) (u v : V) : Blocks G s π u v ↔ G.Adj u v ∧
+      others G s π (π u) u v < others G s π (π u) v u ∧
+      others G s π (π v) v u < others G s π (π v) u v := by
+  unfold Blocks
+  refine and_congr_right fun h => ?_
+  rw [utility_before s π h, utility_after s π h, utility_before s π h.symm, exchange_comm π u v,
+    utility_after s π h.symm, add_lt_add_iff_left, add_lt_add_iff_left]
+
+theorem blocks_comm [AddCommMonoid R] [LT R] (s : A → A → R) (π : V ≃ A) (u v : V) :
+    Blocks G s π u v ↔ Blocks G s π v u := by
+  unfold Blocks
+  rw [G.adj_comm u v, exchange_comm π u v, and_comm (a := utility G s π (π u) < _)]
+
+end model
