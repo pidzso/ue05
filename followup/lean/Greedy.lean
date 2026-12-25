@@ -106,6 +106,14 @@ theorem not_blocks_of_degree_le_one {s : A → A → R} (hs : ∀ x y, 0 ≤ s x
   rw [others, others, this, Finset.sum_empty] at h2
   exact absurd h2 (not_lt.2 (Finset.sum_nonneg fun _ _ => hs _ _))
 
+/-- Lemma 2.1 of the paper: with scores `≥ 0` an edge at a leaf (a seat of degree one) never
+blocks. -/
+theorem leaf_edge_not_blocks {s : A → A → R} (hs : ∀ x y, 0 ≤ s x y) (π : V ≃ A) {u v : V}
+    (h : G.degree u = 1 ∨ G.degree v = 1) : ¬ Blocks G s π u v := by
+  rcases h with h | h
+  · exact not_blocks_of_degree_le_one hs π h.le
+  · exact fun hb => not_blocks_of_degree_le_one hs π h.le ((blocks_comm s π u v).1 hb)
+
 /-- Few small terms against many large ones. -/
 theorem sum_le_sum_of_card_le {ι : Type*} {f g : ι → R} {B C : Finset ι} (hBC : #B ≤ #C)
     (h : ∀ b ∈ B, ∀ c ∈ C, f b ≤ g c) (hg : ∀ c ∈ C, 0 ≤ g c) : ∑ b ∈ B, f b ≤ ∑ c ∈ C, g c := by
@@ -316,3 +324,4 @@ end UE05Followup
 #print axioms UE05Followup.stable_of_decreasing_degrees
 #print axioms UE05Followup.exists_parent
 #print axioms UE05Followup.exists_greedy
+#print axioms UE05Followup.leaf_edge_not_blocks

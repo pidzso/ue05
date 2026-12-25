@@ -27,7 +27,7 @@
 \maketitle
 
 \begin{abstract}
-Agents with additive preferences are seated on the vertices of a tree. A seating is neighbourhood stable if no two agents on adjacent seats both gain strictly by exchanging their seats. Aziz, Lisowski, Suzuki and Vollen asked which seat graphs, for example trees, always have such a seating if preferences form a directed friendship graph. We prove this for all trees with at most $25$ seats and for wide classes of trees of any size. One class consists of all trees in which at most one seat has four non-leaf neighbours and all others have at most three; here the agents on the leaves can be prescribed. Another class allows any number of seats of arbitrarily large degree, if they have enough leaves and no seat is adjacent to three of them. For arbitrary real scores we prove that every tree with maximum degree at most $D$ and at least $N(D)$ seats has a stable seating, where $N(D)$ is a tower of nine twos with $2^{15}D^6$ on top. The least possible bound is at least $D+2+\lfloor\sqrt D/17\rfloor$. For fixed $D$ and $n\ge N(D)$ agents a stable seating is found with $O(n)$ score queries, and at least $(n-1)/D$ are necessary.
+Agents with additive preferences are seated on the vertices of a tree. A seating is neighbourhood stable if no two agents on adjacent seats both gain strictly by exchanging their seats. Aziz, Lisowski, Suzuki and Vollen asked which seat graphs, for example trees, always have such a seating if preferences form a directed friendship graph. We prove this for all trees with at most $25$ seats, using a computer enumeration of trees, and for wide classes of trees of any size. One class consists of all trees in which at most one seat has four non-leaf neighbours and all others have at most three; here the agents on the leaves can be prescribed. Another class allows any number of seats of arbitrarily large degree, if they have enough leaves and no seat is adjacent to three of them. For arbitrary real scores we prove that every tree with maximum degree at most $D$ and at least $N(D)$ seats has a stable seating, where $N(D)$ is a tower of nine twos with $2^{15}D^6$ on top. The least possible bound is at least $D+2+\lfloor\sqrt D/17\rfloor$. For fixed $D$ and $n\ge N(D)$ agents a stable seating is found with $O(n)$ score queries, and every deterministic algorithm needs at least $(n-1)/D$ of them.
 \end{abstract}
 
 \noindent\textbf{Keywords:} seat arrangement, neighbourhood stability, swap stability, trees, additive preferences, friendship graph, Ramsey's theorem.
@@ -36,7 +36,7 @@ Agents with additive preferences are seated on the vertices of a tree. A seating
 
 \section{Introduction}\label{sec:intro}
 
-Guests are to be seated at a table, or employees in an office, and each of them cares about who sits next to them. In a \emph{seat arrangement problem} there are $n$ agents and a graph with $n$ vertices, the \emph{seats}. Each agent gives a score to each other agent, and the utility of an agent is the sum of its scores for the agents on the adjacent seats. An assignment of the agents to the seats is \emph{neighbourhood stable} if there are no two agents on adjacent seats who would both strictly gain by exchanging their seats. This notion was introduced by Aziz, Lisowski, Suzuki and Vollen~\cite{ALSV}. They consider scores $0$ and $1$. Such scores form a directed graph on the agents, the \emph{friendship graph}: there is an arc from $x$ to $y$ if $x$ likes $y$. They proved that a neighbourhood stable assignment always exists if the seat graph is a cycle or a path, and they asked for further seat graphs with this property, ``such as seat graphs which are grids or trees''. This paper is about trees.
+Guests are to be seated at a table, or employees in an office, and each of them cares about who sits next to them. In a \emph{seat arrangement problem} there are $n$ agents and a graph with $n$ vertices, the \emph{seats}. Each agent gives a score to each other agent, and the utility of an agent is the sum of its scores for the agents on the adjacent seats. An assignment of the agents to the seats is \emph{neighbourhood stable} if there are no two agents on adjacent seats who would both strictly gain by exchanging their seats. This notion was introduced by Aziz, Lisowski, Suzuki and Vollen~\cite{ALSV}. They consider scores $0$ and $1$. Such scores form a directed graph on the agents, the \emph{friendship graph}: there is an arc from $x$ to $y$ if $x$ likes $y$. They proved that a neighbourhood stable assignment always exists if the seat graph is a cycle or a path (for paths this also follows from~\cite[Theorem~13]{BCW}), and they asked for further seat graphs with this property, ``such as seat graphs which are grids or trees''. This paper is about trees.
 
 An exchange of two agents changes the utility of other agents, too. So a sequence of improving exchanges need not end, and this already happens on trees with ten seats (Example~\ref{ex:cycle}). For negative scores there are small trees without any stable assignment, for example all stars. We prove existence in two different settings: for friendship graphs on many trees, and for arbitrary real scores on all large trees of bounded degree.
 
@@ -101,7 +101,7 @@ If all scores are non-negative, an edge at a leaf never blocks.
 The agent that moves to the leaf keeps only the neighbour that it has already.
 \end{proof}
 
-Root $T$ at some seat. A \emph{friend-first filling} seats an arbitrary agent on the root and then processes the seats, parents before children: when $v$ is processed and $p$ is its agent, the children of $v$ get agents that have no seat yet, friends of $p$ as long as there are any. For non-negative scores in general, they get the agents without a seat with the highest scores for $p$. The filling is a proof of the following statement in the simplest case.
+Root $T$ at some seat. A \emph{friend-first filling} seats an arbitrary agent on the root and then processes the seats, parents before children: when $v$ is processed and $p$ is its agent, the children of $v$ get agents that have no seat yet, friends of $p$ as long as there are any. For non-negative scores in general, they get the agents without a seat to which $p$ gives the highest scores. The filling is a proof of the following statement in the simplest case.
 
 \begin{proposition}\label{prop:outdeg}
 If every agent has at most one friend, a stable assignment exists on every tree.
@@ -124,7 +124,7 @@ We may assume $|A|=i(T)$. Put the agents outside $A$ on the leaves, and order $A
 \end{proof}
 
 \begin{lemma}\label{lem:split}
-Let $k\ge1$. A finite digraph with $m$ vertices in which every outdegree is at most $k-1$ has an acyclic set with at least $m/k$ vertices.
+Let $k\ge1$. A finite digraph without loops with $m$ vertices in which every outdegree is at most $k-1$ has an acyclic set with at least $m/k$ vertices.
 \end{lemma}
 
 \begin{proof}
@@ -558,9 +558,9 @@ Let $\mathcal P$ be a class of profiles with non-negative scores that is closed 
 \end{theorem}
 
 \begin{proof}
-Put any agent on $r$, and process the inner seats of $Q$, parents before children: when $v$ with agent $p$ is processed, the seats of $D(v)$ get the agents without a seat with the highest scores for $p$. Then divide the remaining agents among the branches, and fill each branch by a stable assignment in which the agent on $v$ is the one that sits there already.
+Put any agent on $r$, and process the inner seats of $Q$, parents before children: when $v$ with agent $p$ is processed, the seats of $D(v)$ get the agents without a seat to which $p$ gives the highest scores. Then divide the remaining agents among the branches, and fill each branch by a stable assignment in which the agent on $v$ is the one that sits there already.
 
-An edge between two seats of $T_x$, $x\in E(v)$, has all its neighbours in the branch, so it does not block. Let $x$ be a child of $v\in Q$, and let $p$ be on $v$. The agents on the children of $x$ had no seat when $D(v)$ was filled. So their scores for $p$ are at most the score of every agent on $D(v)$. The set $D(v)-x$ has at least $c(x)$ seats. So $s_p(N(v)-x)\ge s_p(D(v)-x)\ge s_p(C_x)$, and $p$ is content on $vx$.
+An edge between two seats of $T_x$, $x\in E(v)$, has all its neighbours in the branch, so it does not block. Let $x$ be a child of $v\in Q$, and let $p$ be on $v$. The agents on the children of $x$ had no seat when $D(v)$ was filled. So the scores of $p$ for them are at most its score for every agent on $D(v)$. The set $D(v)-x$ has at least $c(x)$ seats. So $s_p(N(v)-x)\ge s_p(D(v)-x)\ge s_p(C_x)$, and $p$ is content on $vx$.
 \end{proof}
 
 Two special cases do not need any other result.
@@ -771,7 +771,7 @@ Let the agents be divided into two classes such that $s_x(y)$ depends only on th
 Let $s_x(y)=\alpha_{ij}$ for $x$ in class $i$ and $y$ in class $j$. Two agents of the same class never block. Let $x$ in class $1$ on $u$ and $y$ in class $2$ on $v$ exchange seats, and let $a_i$ and $b_i$ be the numbers of agents of class $i$ on $N(u)-v$ and on $N(v)-u$. The number $e_{11}$ of edges with both ends in class $1$ changes by $b_1-a_1$, and $e_{22}$ by $a_2-b_2$. So $\alpha_{11}e_{11}-\alpha_{12}e_{22}$ changes by $\alpha_{11}(b_1-a_1)+\alpha_{12}(b_2-a_2)$. This is the gain of $x$, which is positive in a blocking swap. The quantity takes finitely many values.
 \end{proof}
 
-Special cases are known. Berriaud et al.~\cite[Theorems~6 and~7]{BCW} have the existence of stable seatings for two classes on cycles and paths. Li et al.~\cite[Theorem~3.7]{LNOX} and Chauhan, Lenzner and Molitor~\cite[Theorem~2]{CLM} treat utilities that count neighbours of the other type on every graph, and, on regular graphs, the fraction of neighbours of the own type up to a threshold.
+Special and related cases are known. Berriaud et al.~\cite[Theorems~6 and~7]{BCW} have the existence of stable seatings for two classes on cycles and paths. Li et al.~\cite[Theorem~3.7]{LNOX} and Chauhan, Lenzner and Molitor~\cite[Theorem~2]{CLM} treat utilities that count neighbours of the other type on every graph, and, on regular graphs, the fraction of neighbours of the own type up to a threshold.
 
 \section{Real scores: homogeneous sets}\label{sec:hom}
 
@@ -791,7 +791,7 @@ Let $S_1,S_2$ be disjoint linearly ordered finite sets of agents; $S_2$ may be e
 
 Subsets inherit the property, and so do the same sets with the order of $S_1$ or $S_2$ reversed. The \emph{order type} of $(x,A,B)$, for disjoint sets $A,B$ of agents of the pair without $x$, describes the order of the elements of $x$, $A$ and $B$ in each $S_i$. A set $M\subseteq S_1\cup S_2$ is \emph{$4$-spaced} if any two elements of $M$ in the same $S_i$ have indices in $S_i$ that differ by at least $4$, and each element of $M$ in $S_i$ has at least four elements of $S_i$ below it and at least four above it. If $S_2$ has only one element, this element is exempt.
 
-The next lemma shows that comparisons with few terms decide all comparisons that we need. The phenomenon was found by Rosenthal~\cite[Theorem~2.1]{Ros} for infinite sequences in ordered groups, see also~\cite{RosJ}. Bukh and Matou\v{s}ek~\cite[Lemma~4.1]{BM} proved the finite dichotomy that every long increasing sequence of reals has a long subsequence whose differences at least double towards one end. The lemma is a finite and explicit version for two sets and all agents at the same time.
+The next lemma shows that comparisons with few terms decide all comparisons that we need. The phenomenon was found by Rosenthal~\cite[Theorem~2.1]{Ros} for infinite sequences in divisible ordered abelian groups, see also~\cite{RosJ}. Bukh and Matou\v{s}ek~\cite[Lemma~4.1]{BM} proved the finite dichotomy that every long increasing sequence of reals has a long subsequence whose differences at least double towards one end. The lemma is a finite and explicit version for two sets and all agents at the same time.
 
 \begin{lemma}\label{lem:R}
 Let $(S_1,S_2)$ be a $5$-homogeneous pair. Let $x$ be an agent of the pair and $A,B$ disjoint sets of agents of the pair without $x$, $|A|,|B|\le2D$, such that $A\cup B+x$ is $4$-spaced. Then the sign of $s_x(A)-s_x(B)$ depends only on the order type of $(x,A,B)$.
@@ -1015,7 +1015,7 @@ We describe the order of the agents; the seating rule can be observed if the set
 \begin{itemize}
 \item \emph{Plain case.} Low: the highest seats of the lower components, deeper seats smaller. High: the other seats of the lower components in breadth first order.
 \item \emph{Case V.} For every lower component with at least two seats, with highest seat $s$, choose a child $r(s)$ of $s$ with label one, the start of the component. Low: all starts, deeper ones smaller. High: all other seats of lower components in breadth first order.
-\item \emph{Case X.} Every lower component gets an interval of the order, breadth first inside. We insert these intervals in the order of increasing depth of the tops above them. Let $t$ be a top with parent $g'$ and $S(t)\ne\emptyset$. If $R(g',t)=\emptyset$, the components with highest seat in $S(t)$ are put below everything that has been placed. If $R(g',t)\ne\emptyset$, take $M$ from Lemma~\ref{lem:label}(d). The component of $M$ is put above everything that has been placed, and those of the other seats of $S(t)$ below everything.
+\item \emph{Case X.} Every lower component gets an interval of the order, breadth first inside. We insert these intervals in the order of increasing depth of the tops above them. Let $t$ be a top with parent $g'$ and $S(t)\ne\emptyset$. If $R(g',t)=\emptyset$, the components with highest seat in $S(t)$ are put into $\mathrm{Low}$, below everything that has been placed. If $R(g',t)\ne\emptyset$, take $M$ from Lemma~\ref{lem:label}(d). The component of $M$ is put into $\mathrm{High}$, above everything that has been placed, and those of the other seats of $S(t)$ into $\mathrm{Low}$, below everything.
 \end{itemize}
 
 \emph{Edges with equal labels.} Every component of ones and every component of twos increases from one start. In case V the start of the component of $s$ is $r(s)$: it is smaller than $s$ and than its own children, and all other seats are larger than their parents, because $s$ has a smaller depth than its other children. So these edges do not block by Corollary~\ref{cor:mono}, applied to the pair $(E_1,E_2^i)$.
@@ -1360,12 +1360,13 @@ For each tree that is not covered by Theorem~\ref{thm:row1}, both programs searc
 
 \paragraph{Verification.} The profiles of Table~\ref{tab:spiders} and the profile given after Proposition~\ref{prop:signed} were checked with all $n!$ assignments by a program that uses no solver. The twelve swaps of Example~\ref{ex:cycle} were checked in the same way. The results in Propositions~\ref{prop:signed} and~\ref{prop:013} that every profile has a stable assignment depend on the correctness of the solvers. We did not produce certificates that can be checked without a solver.
 
-\paragraph{Formalization.} The following statements are formalized in Lean~4 with the library Mathlib. Seat graphs are finite simple graphs and trees are trees in the sense of Mathlib. Blocking is defined by the utilities before and after the exchange. No step of these proofs is left as a hypothesis, and they use only the standard axioms of Lean.
+\paragraph{Formalization.} The following statements are formalized in Lean~4 with the library Mathlib. Seat graphs are finite simple graphs and trees are trees in the sense of Mathlib. Blocking is defined by the utilities before and after the exchange. No step of these proofs is left as a hypothesis, and they use only the standard axioms of Lean. For the two lines on Theorem~\ref{thm:lower} the formal statement is that the tree and the profile exist; the number $N^*(D)$ is not defined in Lean. For the three spiders with seven and nine seats of Table~\ref{tab:spiders} and for the profile after Proposition~\ref{prop:signed} the kernel of Lean goes through the assignments; for nine seats only through those with agent $0$ in the centre, which is enough for a circulant profile.
 \begin{center}\small
 \begin{tabular}{@{}l@{\quad}l@{}}
 \hline
 statement&name in Lean\\
 \hline
+Lemma~\ref{lem:leaf}&\texttt{leaf\_edge\_not\_blocks}\\
 Proposition~\ref{prop:outdeg}&\texttt{stable\_of\_outdegree\_le\_one}\\
 Lemma~\ref{lem:acyclic}&\texttt{stable\_of\_acyclic\_set}\\
 Lemma~\ref{lem:split}&\texttt{sparse\_acyclic\_subset}\\
@@ -1374,7 +1375,10 @@ Corollary~\ref{cor:separating}&\texttt{stable\_of\_separating\_seat}\\
 Proposition~\ref{prop:bounded}(a)&\texttt{bounded\_gain\_assignment}, \texttt{bounded\_gain\_assignment\_binary}\\
 Proposition~\ref{prop:classes}&\texttt{two\_class\_swaps\_end}\\
 Proposition~\ref{prop:star}&\texttt{star\_unstable\_profile}\\
+Proposition~\ref{prop:L}&\texttt{sidon\_unstable\_profile}\\
 $N^*(3)\ge8$ in Theorem~\ref{thm:lower}&\texttt{spider\_seven\_seats\_unstable}\\
+$N^*(4)\ge10$, $N^*(5)\ge10$ in Theorem~\ref{thm:lower}&\texttt{spiderA\_unstable}, \texttt{spiderB\_unstable}\\
+the profile after Proposition~\ref{prop:signed}&\texttt{spider\_2211\_unstable}\\
 \hline
 \end{tabular}
 \end{center}
@@ -1482,9 +1486,9 @@ The supplementary material, available at \url{https://github.com/pidzso/ue05} in
 
 \bibitem{ALSV} H.~Aziz, G.~Lisowski, M.~Suzuki, J.~Vollen, Neighborhood stability in assignments on graphs, in: Web and Internet Economics, Lecture Notes in Computer Science, Springer, 2026, pp.~219--235, \url{https://doi.org/10.1007/978-3-032-18660-7_11}. Quoted and cited by the numbering of the PDF of the preprint arXiv:2407.05240v1.
 
-\bibitem{BCW} D.~Berriaud, A.~Constantinescu, R.~Wattenhofer, Stable dinner party seating arrangements, in: Web and Internet Economics, Lecture Notes in Computer Science, Springer, 2023, pp.~3--20, \url{https://doi.org/10.1007/978-3-031-48974-7_1}. Cited by the numbering of arXiv:2305.09549v2.
+\bibitem{BCW} D.~Berriaud, A.~Constantinescu, R.~Wattenhofer, Stable dinner party seating arrangements, in: Web and Internet Economics, Lecture Notes in Computer Science, Springer, 2024, pp.~3--20, \url{https://doi.org/10.1007/978-3-031-48974-7_1}. Cited by the numbering of arXiv:2305.09549v2.
 
-\bibitem{BBLM} D.~Bil\`o, V.~Bil\`o, P.~Lenzner, L.~Molitor, Topological influence and locality in swap Schelling games, Autonomous Agents and Multi-Agent Systems 36(2) (2022), 47, \url{https://doi.org/10.1007/s10458-022-09573-7}.
+\bibitem{BBLM} D.~Bil\`o, V.~Bil\`o, P.~Lenzner, L.~Molitor, Topological influence and locality in swap Schelling games, Autonomous Agents and Multi-Agent Systems 36(2) (2022), 47, \url{https://doi.org/10.1007/s10458-022-09573-7}. Cited by the numbering of arXiv:2005.02752v1.
 
 \bibitem{BHJ25} H.~L.~Bodlaender, T.~Hanaka, L.~Jaffke, H.~Ono, Y.~Otachi, T.~C.~van der Zanden, Hedonic seat arrangement problems, Autonomous Agents and Multi-Agent Systems 39(2) (2025), 33, \url{https://doi.org/10.1007/s10458-025-09711-x}.
 

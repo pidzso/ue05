@@ -14,6 +14,9 @@ M = [
  ("Bounded", "bound 2", "gain G s \u03c0 u v + gain G s \u03c0 v u \u2264 3 := by\n  have", "gain G s \u03c0 u v + gain G s \u03c0 v u \u2264 2 := by\n  have", "bounded_gain_assignment "),
  ("TwoClass", "sign of the second weight", "then - M 0 1 else 0", "then M 0 1 else 0", None),
  ("Separating", "one leaf fewer", "G.degree x - 1 \u2264 #{l", "G.degree x - 2 \u2264 #{l", "stable_of_separating_seat_connected"),
+ ("SpiderNine", "one score", "![0, 4, -4, -1, 4, -4, -4, 1, -4]", "![0, 4, -4, -1, 4, -4, -4, 1, 4]", None),
+ ("SpiderSigned", "one score", "![0, 1, 1, -1, 1, -1, -1]", "![0, 1, 1, -1, 1, -1, 1]", None),
+ ("Sidon", "one element fewer in the set", "(hScard : #S = 4 * k + 1)", "(hScard : #S = 4 * k)", "sidon_not_stable"),
 ]
 for i, (f, what, a, b, thm) in enumerate(M, 1):
     t = (here / (f + ".lean")).read_text(encoding="utf-8")

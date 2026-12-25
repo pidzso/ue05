@@ -123,6 +123,7 @@ def trees():
     D = {v: [w for w in C[v] if w not in E.get(v, [])] for v in Q}; d = {v: len(D[v]) for v in Q}
     below = lambda x: {x}.union(*map(below, C[x]))
     ok = all(par[v] is None or v in D[par[v]] for v in Q) and all(w in Q or c[w] == 0 for v in Q for w in D[v]); print('  Q is connected, and all inner seats of D(v) are processed:', ok)
+    print('  the order of Q has parents before children:', all(par[v] is None or Q.index(par[v]) < Q.index(v) for v in Q))
     for x in E['z']:
         S = below(x) | {'z'}; print('  branch at', x, 'c =', c[x], '<= d(z) =', d['z'], c[x] <= d['z'], '| hypothesis of Theorem 3.1:', hypothesis({v: [w for w in N[v] if w in S] for v in S}))
     safe = lambda v, x: c[x] <= d[v]-1
