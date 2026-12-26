@@ -127,7 +127,7 @@ None. Every hypothesis of the theorems above belongs to the statement it formali
 ## Not formalized
 
 - Theorem 10.3: the general bound D+2+floor(sqrt(D)/17), which needs Bertrand's postulate and the set of Erdős and Turán in addition to `sidon_unstable_profile`. That N*(3) >= 8, N*(4) >= 10 and N*(5) >= 10 follow from `spider_seven_seats_unstable`, `spiderA_unstable` and `spiderB_unstable` is the definition of N*(D), which has no Lean counterpart here.
-- The other six rows of Table 5; the part of Proposition 10.5 that every profile has a stable assignment on the other trees; Proposition 10.6.
+- The other five rows of Table 5; the part of Proposition 10.5 that every profile has a stable assignment on the other trees; Proposition 10.6.
 - Theorem 4.3 (a greedy structure) beyond its Corollaries 4.4 and 4.5; Theorem 4.7.
 - All other statements, among them Theorems A to E.
 
